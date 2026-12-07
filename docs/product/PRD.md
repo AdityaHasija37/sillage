@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Owner** | Aditya Hasija (product) |
-| **Status** | v2.2 shipped to production · pre-validation |
-| **Last updated** | 27 Oct 2026 |
+| **Status** | v2.7 shipped to production · pre-validation |
+| **Last updated** | 7 Dec 2026 |
 | **Supersedes** | The original [spec pack](../specs/README.md) (PRD 01–07, 20 Oct) and [PRD 08: Collection Intelligence](../specs/08_Collection_Intelligence_PRD.md) (22 Oct). They remain the record of what was asked for; this document is what the product is now. |
 | **Related** | [One-pager](ONE-PAGER.md) · [Metrics](METRICS.md) · [Roadmap](ROADMAP.md) · [Agent design](../design/AGENT-DESIGN.md) · [Decision log](../DECISIONS.md) · [Traceability](../TRACEABILITY.md) |
 
@@ -159,6 +159,7 @@ North Star: **weekly active collectors who complete a decision** (log a wear, pr
 | v2.4 | 9 Nov | Catalog freshness: monthly refresh, new releases, missing-fragrance requests, unverified-entry merge |
 | v2.5 | 16 Nov | SillageAI brand and link-preview image; first live agent eval (8 / 8) |
 | v2.6 | 19 Nov | Landing page explains every tab and how to get started |
+| v2.7 | 7 Dec | App UI v2: app frame with sidebar and bottom tabs, decluttered screens, full-height Advisor chat; landing page rebuilt around real screenshots (DEC-62, DEC-63) |
 
 ## 11. Risks and dependencies
 

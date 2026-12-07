@@ -62,9 +62,9 @@ export function CatalogSearch({ ownedIds, initialCount }: { ownedIds: string[]; 
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-4 py-3" role="status">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card shadow-[var(--shadow-card)] px-4 py-3" role="status">
         <p className="text-sm">
-          <span className="font-heading text-2xl tabular-nums">{count}</span> <span className="text-muted-foreground">in your collection</span>
+          <span className="text-lg font-semibold tabular-nums">{count}</span> <span className="text-muted-foreground">in your collection</span>
         </p>
         <div className="flex min-w-48 flex-1 items-center gap-3 sm:max-w-xs">
           <div className="h-2 flex-1 rounded-full bg-muted" aria-hidden="true">
@@ -115,7 +115,7 @@ export function CatalogSearch({ ownedIds, initialCount }: { ownedIds: string[]; 
       )}
 
       {shown && shown.items.length === 0 && !loading && (
-        <div className="grid justify-items-center gap-3 rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           <p>No matches for “{q.trim()}”. Try the brand name alone, or a shorter spelling.</p>
           <RequestMissing query={q} prominent />
         </div>
@@ -152,7 +152,7 @@ function ResultRow({ f, owned, justAdded, onAdded }: { f: FragranceSummary; owne
   const [pending, start] = useTransition();
   const [sentiment, setSentiment] = useState<Sentiment | null>(null);
   return (
-    <li className="rounded-md border bg-card p-3">
+    <li className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-3">
       <div className="flex items-center gap-3">
         <ScentSwatch name={f.name} accords={f.accords.map((name, i) => ({ name, strength: 100 - i * 25 }))} size="xs" />
         <div className="min-w-0 flex-1">

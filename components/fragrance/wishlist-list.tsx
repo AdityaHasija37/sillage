@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { moveWishlistAction, removeWishlistAction } from "@/app/(app)/app/actions";
 import { FAMILY_LABEL, PRICE_BAND_LABEL, type Family, type PriceBand } from "@/lib/domain/fragrance";
-import { ScentSwatch } from "./scent-swatch";
+import { BottleStage } from "./bottle-stage";
 import { AccordChips, Rating } from "./bits";
 
 export type WishRow = { id: string; fragranceId: string; brand: string; name: string; family: Family | null; accords: { name: string; strength: number }[]; rating: number | null; votes: number; priceBand: PriceBand | null };
@@ -25,11 +25,11 @@ export function WishlistList({ rows }: { rows: WishRow[] }) {
 function Row({ r }: { r: WishRow }) {
   const [pending, start] = useTransition();
   return (
-    <li className="flex gap-4 rounded-md border bg-card p-4">
-      <ScentSwatch name={r.name} accords={r.accords} size="sm" />
+    <li className="flex gap-4 rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
+      <BottleStage name={r.name} accords={r.accords} size="sm" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs tracking-wide text-muted-foreground uppercase">{r.brand}</p>
-        <h3 className="font-heading text-lg">
+        <p className="text-xs text-muted-foreground">{r.brand}</p>
+        <h3 className="font-sans text-[15px] leading-snug font-semibold">
           <Link href={`/app/fragrance/${r.fragranceId}`} className="hover:underline">
             {r.name}
           </Link>

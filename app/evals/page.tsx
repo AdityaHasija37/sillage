@@ -82,15 +82,15 @@ export default function EvalsPage() {
             </table>
           </div>
           <ul className="mt-6 grid gap-3 text-sm leading-relaxed md:grid-cols-3">
-            <li className="rounded-md border bg-card p-4">
+            <li className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
               <p className="font-medium">Blocklists don&apos;t catch flankers</p>
               <p className="mt-1 text-muted-foreground">v1 matched “Khamrah Qahwa” and “1 Million Lucky” as exact. v2 only trusts words it recognises; anything else goes to “Needs verification”.</p>
             </li>
-            <li className="rounded-md border bg-card p-4">
+            <li className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
               <p className="font-medium">Similar meant “buy a flanker”</p>
               <p className="mt-1 text-muted-foreground">A La Vie Est Belle fan got two La Vie Est Belle flankers. v2 flags other versions of owned lines and down-weights them, the PRD&apos;s “avoid a redundant purchase”.</p>
             </li>
-            <li className="rounded-md border bg-card p-4">
+            <li className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
               <p className="font-medium">Different stayed in the same family</p>
               <p className="mt-1 text-muted-foreground">An all-amber shelf got another amber. v2 rewards a new family and gives Gap mode its own weights, so filling the gap outweighs matching current taste.</p>
             </li>
@@ -189,7 +189,7 @@ export default function EvalsPage() {
           </p>
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {r.grounding.scenarios.map((s) => (
-              <li key={s.attack} className="flex items-start gap-2 rounded-lg border bg-card px-3 py-2">
+              <li key={s.attack} className="flex items-start gap-2 rounded-2xl border bg-card shadow-[var(--shadow-card)] px-3 py-2">
                 {s.survived === 0 ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-label="Blocked" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-label="Leaked" />}
                 <span>
                   {s.attack}: {s.planted} planted, {s.survived} reached the user; {s.keptValid} valid citation{s.keptValid === 1 ? "" : "s"} kept.
@@ -214,7 +214,7 @@ export default function EvalsPage() {
           </p>
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {r.intelligence.cases.map((c) => (
-              <li key={c.id} className="flex items-start gap-2 rounded-md border bg-card px-3 py-2">
+              <li key={c.id} className="flex items-start gap-2 rounded-2xl border bg-card shadow-[var(--shadow-card)] px-3 py-2">
                 {c.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-label="Pass" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-label="Fail" />}
                 <span>
                   <span className="font-mono text-xs text-muted-foreground">{c.id}</span> {c.name}
@@ -244,7 +244,7 @@ export default function EvalsPage() {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-md border bg-card p-4">
+    <div className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 font-heading text-3xl font-medium tabular-nums">{value}</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{hint}</p>

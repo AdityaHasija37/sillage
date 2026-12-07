@@ -12,14 +12,14 @@ export default async function PreferencesPage() {
   return (
     <div className="grid max-w-3xl gap-8">
       <header>
-        <h1 className="text-5xl sm:text-6xl">Preferences</h1>
-        <p className="mt-2 text-muted-foreground">What you tell Sillage directly always outweighs what it infers from your collection.</p>
+        <h1 className="text-[2rem] leading-[1.1] sm:text-[2.5rem]">Preferences</h1>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">What you tell Sillage directly always outweighs what it infers from your collection.</p>
       </header>
-      <section className="rounded-lg border bg-card p-6">
+      <section className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-6">
         <PreferencesForm initial={prefs} />
       </section>
-      <section className="rounded-lg border bg-card p-6" aria-labelledby="account-h">
-        <h2 id="account-h" className="text-xl">
+      <section className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-6" aria-labelledby="account-h">
+        <h2 id="account-h" className="section-title">
           Account
         </h2>
         {user?.isDemo ? (

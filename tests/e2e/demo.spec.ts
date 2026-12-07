@@ -20,7 +20,7 @@ test("E2E-01 / DEMO-01: guest demo → Fill gaps → grounded result → exact v
   const first = page.getByRole("listitem").filter({ has: page.getByText("estimated fit") }).first();
   await expect(first).toBeVisible({ timeout: 20_000 });
   await expect(first).toContainText("—"); // at least one reason
-  await expect(page.getByText(/Ranked by Sillage's deterministic engine/)).toBeVisible();
+  await expect(page.getByText(/Picked from [\d,]+ well-reviewed fragrances/)).toBeVisible();
   await expect(page.getByText(/with notes you avoid/)).toBeVisible(); // demo dislikes oud
 
   // Open the top pick, choose an exact variant, compare (FR-08, FR-10).

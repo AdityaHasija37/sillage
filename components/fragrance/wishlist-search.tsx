@@ -29,9 +29,9 @@ export function WishlistSearch({ ownedIds, savedIds }: { ownedIds: string[]; sav
   const canShowMore = !expanded ? items.length > FIRST_RESULTS || shown?.hasMore : shown?.hasMore;
 
   return (
-    <section id="search" aria-labelledby="wishlist-search-title" className="grid scroll-mt-24 gap-3 rounded-md border bg-card p-4 sm:p-5">
+    <section id="search" aria-labelledby="wishlist-search-title" className="grid scroll-mt-24 gap-3 rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4 sm:p-5">
       <div>
-        <h2 id="wishlist-search-title" className="text-xl">
+        <h2 id="wishlist-search-title" className="section-title">
           Know what you want?
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Search about 40,000 fragrances and save one straight to your wishlist. Typos are fine.</p>
@@ -69,7 +69,7 @@ export function WishlistSearch({ ownedIds, savedIds }: { ownedIds: string[]; sav
         </div>
       )}
       {visible.length > 0 && (
-        <ul className="grid divide-y rounded-md border" aria-label="Search results">
+        <ul className="grid divide-y overflow-hidden rounded-xl border" aria-label="Search results">
           {visible.map((f) => (
             <Row key={f.id} f={f} owned={owned.has(f.id)} saved={saved.has(f.id)} />
           ))}

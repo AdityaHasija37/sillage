@@ -5,7 +5,10 @@ import { NAV } from "@/components/app/nav-items";
  * Landing-page guide to the app, one card per tab. Labels and icons come from the app's own
  * navigation, so what a visitor reads here is exactly what they'll see after signing in.
  */
-const COPY: Record<(typeof NAV)[number]["label"], { title: string; body: string; when: string }> = {
+const COPY: Record<
+  (typeof NAV)[number]["label"],
+  { title: string; body: string; when: string }
+> = {
   Shelf: {
     title: "See your collection at a glance",
     body: "Add the bottles you own and rate the ones you love. Your Collection Score shows how varied your shelf is, which seasons and times of day it covers, and where the gaps are.",
@@ -40,23 +43,33 @@ const COPY: Record<(typeof NAV)[number]["label"], { title: string; body: string;
 
 export function FeatureGuide() {
   return (
-    <section id="features" aria-labelledby="features-h" className="scroll-mt-6">
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-end">
-          <div>
-            <p className="label">What you can do</p>
-            <h2 id="features-h" className="mt-4 text-5xl leading-[1.02]">
-              Six tabs, <em className="text-primary">one shelf.</em>
-            </h2>
-          </div>
-          <p className="max-w-lg leading-relaxed text-muted-foreground">
-            Everything in Sillage starts from the bottles you own. Here&apos;s what each tab in the app is for, and when you&apos;d reach for it.
+    <section
+      id="features"
+      aria-labelledby="features-h"
+      className="scroll-mt-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-32">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-medium text-primary">Inside the app</p>
+          <h2
+            id="features-h"
+            className="mt-3 text-[2.25rem] leading-tight sm:text-[3rem]"
+          >
+            Six tabs, one shelf.
+          </h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            What each tab is for, and when you&apos;d reach for it.
           </p>
         </div>
 
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-md border border-foreground/15 bg-foreground/15 sm:grid-cols-2 lg:grid-cols-3">
-          {NAV.map((n, i) => (
-            <FeatureCard key={n.href} step={i + 1} label={n.label} icon={n.icon} {...COPY[n.label]} />
+        <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {NAV.map((n) => (
+            <FeatureCard
+              key={n.href}
+              label={n.label}
+              icon={n.icon}
+              {...COPY[n.label]}
+            />
           ))}
         </ul>
       </div>
@@ -64,21 +77,33 @@ export function FeatureGuide() {
   );
 }
 
-function FeatureCard({ step, label, icon: Icon, title, body, when }: { step: number; label: string; icon: LucideIcon; title: string; body: string; when: string }) {
+function FeatureCard({
+  label,
+  icon: Icon,
+  title,
+  body,
+  when,
+}: {
+  label: string;
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  when: string;
+}) {
   return (
-    <li className="flex flex-col bg-card p-6 sm:p-7">
-      <div className="flex items-center justify-between">
-        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary">
+    <li className="flex flex-col rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)]">
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
-        <span className="label">
-          Tab {String(step).padStart(2, "0")} · {label}
-        </span>
+        <span className="text-sm font-medium">{label}</span>
       </div>
-      <h3 className="mt-5 text-2xl leading-snug">{title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
-      <p className="mt-5 border-t border-foreground/10 pt-3 text-sm">
-        <span className="font-heading text-base text-primary italic">Use it when </span>
+      <h3 className="mt-5 font-sans text-lg leading-snug font-semibold">{title}</h3>
+      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted-foreground">
+        {body}
+      </p>
+      <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Use it when </span>
         {when}
       </p>
     </li>
@@ -86,33 +111,64 @@ function FeatureCard({ step, label, icon: Icon, title, body, when }: { step: num
 }
 
 const STEPS = [
-  { title: "Add a few bottles you own", body: "Search by name; typos are fine. A handful is enough to start, and more makes every tab sharper." },
-  { title: "Rate the ones you love", body: "Love it, like it, or not for me. Ratings count for more than ownership, so a bottle you never wear won't steer your picks." },
-  { title: "Open any tab", body: "Start with Today for a pick right now, Discover for your next bottle, or just ask the Advisor." },
+  {
+    title: "Add a few bottles you own",
+    body: "Search by name; typos are fine. A handful is enough to start, and more makes every tab sharper.",
+  },
+  {
+    title: "Rate the ones you love",
+    body: "Love it, like it, or not for me. Ratings count for more than ownership, so a bottle you never wear won't steer your picks.",
+  },
+  {
+    title: "Open any tab",
+    body: "Start with Today for a pick right now, Discover for your next bottle, or just ask the Advisor.",
+  },
 ];
 
-/** Three-step start strip. The call to action is passed in so the page keeps one sample-shelf form. */
+/** Three-step start strip. An optional call to action can be passed in. */
 export function GetStarted({ children }: { children?: React.ReactNode }) {
   return (
-    <section aria-labelledby="start-h" className="border-y border-foreground/15 bg-card/70">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <p className="label">Getting started</p>
-        <h2 id="start-h" className="mt-4 text-4xl">Up and running in three steps.</h2>
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+    <section
+      aria-labelledby="start-h"
+      className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-32"
+    >
+      <div className="rounded-[2rem] border bg-sidebar px-6 py-12 sm:px-12 sm:py-16">
+        <div className="max-w-xl">
+          <p className="text-sm font-medium text-primary">Getting started</p>
+          <h2
+            id="start-h"
+            className="mt-3 text-[2.25rem] leading-tight sm:text-[2.75rem]"
+          >
+            Up and running in three steps.
+          </h2>
+        </div>
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="relative md:pr-6">
-              <span className="font-heading text-5xl text-primary/80 italic" aria-hidden="true">
+            <li
+              key={s.title}
+              className="rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)]"
+            >
+              <span
+                className="flex size-9 items-center justify-center rounded-full bg-ink text-sm font-semibold text-ink-foreground"
+                aria-hidden="true"
+              >
                 {i + 1}
               </span>
-              <h3 className="mt-2 text-2xl">
+              <h3 className="mt-5 font-sans text-lg font-semibold">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">{s.body}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+                {s.body}
+              </p>
             </li>
           ))}
         </ol>
-        {children && <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">{children}</div>}
+        {children && (
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {children}
+          </div>
+        )}
       </div>
     </section>
   );

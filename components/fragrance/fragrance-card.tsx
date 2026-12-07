@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FAMILY_LABEL, type Fragrance } from "@/lib/domain/fragrance";
-import { ScentSwatch } from "./scent-swatch";
+import { BottleStage } from "./bottle-stage";
 import { AccordChips, Rating } from "./bits";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +13,11 @@ type CardFragrance = Pick<Fragrance, "id" | "brand" | "name" | "family"> & {
 /** Compact, linked card used in grids. The whole card is one link; actions sit outside it. */
 export function FragranceCard({ fragrance: f, footer, className }: { fragrance: CardFragrance; footer?: React.ReactNode; className?: string }) {
   return (
-    <article className={cn("group relative flex gap-4 rounded-md border bg-card p-4 transition-shadow hover:shadow-md", className)}>
-      <ScentSwatch name={f.name} accords={f.accords} size="sm" />
+    <article className={cn("group relative flex gap-4 rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4 transition-shadow hover:shadow-md", className)}>
+      <BottleStage name={f.name} accords={f.accords} size="sm" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs tracking-wide text-muted-foreground uppercase">{f.brand}</p>
-        <h3 className="font-heading text-lg leading-snug">
+        <p className="truncate text-xs text-muted-foreground">{f.brand}</p>
+        <h3 className="font-sans text-[15px] leading-snug font-semibold">
           <Link href={`/app/fragrance/${f.id}`} className="after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
             {f.name}
           </Link>

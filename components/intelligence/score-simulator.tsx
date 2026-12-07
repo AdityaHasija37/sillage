@@ -63,26 +63,26 @@ export function ScoreSimulator({ wishlist, initialCandidateId }: { wishlist: Opt
   }, [q]);
 
   return (
-    <div className="grid gap-8">
-      <div className="grid gap-4">
-        <label htmlFor="sim-q" className="label">
+    <div className="grid gap-4">
+      <div className="grid gap-3 rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <label htmlFor="sim-q" className="section-title">
           A bottle you&apos;re considering
         </label>
         <div className="relative max-w-xl">
-          <div className="flex items-center gap-3 border-b-2 border-foreground pb-2 focus-within:border-primary">
-            <Search className="size-5 text-muted-foreground" aria-hidden="true" />
-            <input id="sim-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the catalog" autoComplete="off" className="w-full bg-transparent font-heading text-2xl outline-none placeholder:text-muted-foreground/70" />
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-input bg-background px-3.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
+            <Search className="size-4 text-muted-foreground" aria-hidden="true" />
+            <input id="sim-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by brand or name" autoComplete="off" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70" />
             {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Calculating" />}
           </div>
           {q.trim().length >= 2 && results.length > 0 && (
-            <ul className="absolute inset-x-0 top-full z-20 mt-2 divide-y overflow-hidden rounded-md border bg-card shadow-lg">
+            <ul className="absolute inset-x-0 top-full z-20 mt-2 divide-y overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] shadow-lg">
               {results.map((r) => (
                 <li key={r.id}>
                   <button type="button" onClick={() => run(r.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
                     <ScentSwatch name={r.name} accords={r.accords.map((name, i) => ({ name, strength: 100 - i * 25 }))} size="xs" />
                     <span className="min-w-0">
-                      <span className="label mr-2">{r.brand}</span>
-                      <span className="font-heading text-lg">{r.name}</span>
+                      <span className="mr-2 text-xs text-muted-foreground">{r.brand}</span>
+                      <span className="text-sm font-medium">{r.name}</span>
                     </span>
                   </button>
                 </li>
@@ -94,7 +94,7 @@ export function ScoreSimulator({ wishlist, initialCandidateId }: { wishlist: Opt
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">From your wishlist:</span>
             {wishlist.map((w) => (
-              <button key={w.id} type="button" onClick={() => run(w.id)} className="rounded-full border border-foreground/20 px-3 py-1 hover:border-foreground">
+              <button key={w.id} type="button" onClick={() => run(w.id)} className="rounded-full border border-border bg-background px-3 py-1 hover:border-foreground/40">
                 {w.name}
               </button>
             ))}
@@ -103,7 +103,7 @@ export function ScoreSimulator({ wishlist, initialCandidateId }: { wishlist: Opt
       </div>
 
       {error && (
-        <p role="alert" className="border-l-2 border-destructive pl-3 text-sm text-destructive">
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -117,7 +117,7 @@ export function ScoreSimulator({ wishlist, initialCandidateId }: { wishlist: Opt
       }} />}</div>
 
       {!preview && !loading && (
-        <p className="max-w-xl text-sm text-muted-foreground">Nothing is added to your collection here. It&apos;s a what-if: see how a bottle would change your coverage, then decide.</p>
+        <p className="px-1 text-sm text-muted-foreground">Nothing is added to your collection here. It&apos;s a what-if: see how a bottle would change your coverage, then decide.</p>
       )}
     </div>
   );
@@ -127,32 +127,32 @@ function PreviewResult({ preview, added, onAdd }: { preview: Preview; added: boo
   const before = preview.current.status === "ok" ? preview.current.overallScore : null;
   if (preview.status === "duplicate") {
     return (
-      <section className="rounded-md border bg-card p-6">
-        <p className="label">{preview.candidate.brand}</p>
-        <p className="font-heading text-3xl">{preview.candidate.name}</p>
+      <section className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-6">
+        <p className="text-xs text-muted-foreground">{preview.candidate.brand}</p>
+        <p className="text-xl font-semibold">{preview.candidate.name}</p>
         <p className="mt-3 text-muted-foreground">{preview.message}</p>
       </section>
     );
   }
   const after = preview.hypothetical.status === "ok" ? preview.hypothetical.overallScore : null;
   return (
-    <section aria-label={`Score preview for ${preview.candidate.brand} ${preview.candidate.name}`} className="grid gap-6 rounded-md border bg-card p-6 lg:grid-cols-[1fr_1.2fr]">
+    <section aria-label={`Score preview for ${preview.candidate.brand} ${preview.candidate.name}`} className="grid gap-6 rounded-2xl border bg-card shadow-[var(--shadow-card)] p-6 lg:grid-cols-[1fr_1.2fr]">
       <div>
         <p className="label">If you added</p>
-        <p className="font-heading text-3xl">
+        <p className="mt-1 text-xl leading-snug font-semibold">
           {preview.candidate.brand} {preview.candidate.name}
         </p>
         <div className="mt-6 flex items-end gap-5">
           <div>
             <p className="label">Now</p>
-            <p className="font-heading text-6xl leading-none text-muted-foreground tabular-nums">{before ?? "–"}</p>
+            <p className="font-heading text-5xl leading-none text-muted-foreground tabular-nums">{before ?? "–"}</p>
           </div>
           <ArrowRight className="mb-3 size-6 text-muted-foreground" aria-hidden="true" />
           <div>
             <p className="label">With it</p>
-            <p className="font-heading text-6xl leading-none tabular-nums">{after ?? "–"}</p>
+            <p className="font-heading text-5xl leading-none tabular-nums">{after ?? "–"}</p>
           </div>
-          <p className={cn("mb-2 rounded-full px-3 py-1 font-mono text-sm tabular-nums", preview.delta > 0 ? "bg-[color-mix(in_oklch,var(--success),transparent_85%)] text-success" : preview.delta < 0 ? "bg-destructive/10 text-destructive" : "bg-muted")}>
+          <p className={cn("mb-2 rounded-full px-3 py-1 text-sm font-medium tabular-nums", preview.delta > 0 ? "bg-[color-mix(in_oklch,var(--success),transparent_85%)] text-success" : preview.delta < 0 ? "bg-destructive/10 text-destructive" : "bg-muted")}>
             {preview.delta > 0 ? "+" : ""}
             {preview.delta}
           </p>
@@ -177,16 +177,16 @@ function PreviewResult({ preview, added, onAdd }: { preview: Preview; added: boo
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link href={`/app/fragrance/${preview.candidate.id}`} className="inline-flex h-9 items-center rounded-full border border-foreground/25 px-4 text-sm hover:border-foreground">
+          <Link href={`/app/fragrance/${preview.candidate.id}`} className="inline-flex h-9 items-center rounded-full border border-border bg-card px-4 text-sm font-medium shadow-[var(--shadow-card)] hover:bg-muted">
             View fragrance
           </Link>
-          <button type="button" disabled={added} onClick={onAdd} className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-sm text-ink-foreground disabled:opacity-60">
+          <button type="button" disabled={added} onClick={onAdd} className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-ink-foreground disabled:opacity-60">
             {added ? "Added" : "I bought it: add to collection"}
           </button>
         </div>
       </div>
       <table className="w-full self-start text-sm">
-        <caption className="label mb-2 text-left">Dimension changes</caption>
+        <caption className="mb-2 text-left text-sm font-medium">Dimension changes</caption>
         <thead className="sr-only">
           <tr>
             <th>Dimension</th>
@@ -207,10 +207,10 @@ function PreviewResult({ preview, added, onAdd }: { preview: Preview; added: boo
                   <span className="absolute inset-y-0 left-0 rounded-full bg-primary/70" style={{ width: `${d.after ?? 0}%`, mixBlendMode: "multiply" }} />
                 </span>
               </td>
-              <td className="py-2.5 pl-3 text-right font-mono tabular-nums">
+              <td className="py-2.5 pl-3 text-right tabular-nums">
                 {d.before ?? "–"} → {d.after ?? "–"}
               </td>
-              <td className={cn("py-2.5 pl-3 text-right font-mono tabular-nums", d.delta > 0 ? "text-success" : d.delta < 0 ? "text-destructive" : "text-muted-foreground")}>
+              <td className={cn("py-2.5 pl-3 text-right font-medium tabular-nums", d.delta > 0 ? "text-success" : d.delta < 0 ? "text-destructive" : "text-muted-foreground")}>
                 {d.delta > 0 ? "+" : ""}
                 {d.delta}
               </td>

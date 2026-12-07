@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, CloudRain, Droplets, LocateFixed, Sparkles, ThumbsDown } from "lucide-react";
-import { ScentSwatch } from "@/components/fragrance/scent-swatch";
+import { BottleStage } from "@/components/fragrance/bottle-stage";
 import type { DailyPick, DailyResult } from "@/lib/intelligence/daily";
 import { OCCASION_LABEL, OCCASIONS, type Occasion } from "@/lib/intelligence/profile";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ const REASONS = [
 function Chips<T extends string>({ label, value, options, onChange, allowNone = false }: { label: string; value: T | null; options: readonly (readonly [T, string])[]; onChange: (v: T | null) => void; allowNone?: boolean }) {
   return (
     <fieldset>
-      <legend className="label mb-2">{label}</legend>
+      <legend className="mb-2.5 text-sm font-medium">{label}</legend>
       <div className="flex flex-wrap gap-1.5" role="radiogroup">
         {options.map(([v, l]) => (
           <button
@@ -44,7 +44,7 @@ function Chips<T extends string>({ label, value, options, onChange, allowNone = 
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(value === v && allowNone ? null : v)}
-            className={cn("min-h-9 rounded-full border px-3.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", value === v ? "border-ink bg-ink text-ink-foreground" : "border-foreground/20 hover:border-foreground/60")}
+            className={cn("min-h-9 rounded-full border px-3.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", value === v ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-foreground/40")}
           >
             {l}
           </button>
@@ -117,7 +117,7 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
 
   if (owned.length === 0) {
     return (
-      <div className="rounded-md border border-dashed p-10 text-center">
+      <div className="rounded-2xl border border-dashed p-10 text-center">
         <p className="font-heading text-2xl">Nothing to choose from yet</p>
         <p className="mt-2 text-sm text-muted-foreground">The selector only ever picks from bottles you own. Add a few first.</p>
         <Link href="/app/add" className="mt-4 inline-block text-sm text-primary underline-offset-4 hover:underline">
@@ -128,14 +128,14 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[20rem_1fr] lg:gap-8">
       {/* On a phone the answer comes first; the controls follow (lg: side by side, controls left). */}
-      <form id="today-context" className="order-2 grid scroll-mt-24 content-start gap-6 lg:order-1" onSubmit={(e) => e.preventDefault()} aria-label="Today's context">
+      <form id="today-context" className="order-2 grid scroll-mt-24 content-start gap-6 self-start rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 lg:order-1" onSubmit={(e) => e.preventDefault()} aria-label="Today's context">
         <Chips label="Occasion" value={ctx.occasion} options={OCCASIONS.map((o) => [o, OCCASION_LABEL[o]] as const)} onChange={(v) => v && set("occasion", v)} />
         <Chips label="Time of day" value={ctx.daypart} options={[["day", "Daytime"], ["night", "Evening"]] as const} onChange={(v) => set("daypart", v)} allowNone />
         <div className="grid gap-3">
           <div className="flex items-center justify-between">
-            <span className="label">Weather</span>
+            <span className="text-sm font-medium">Weather</span>
             <button type="button" onClick={useLocation} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
               <LocateFixed className="size-3.5" aria-hidden="true" /> Use my local weather
             </button>
@@ -159,10 +159,10 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
             </div>
           )}
         </div>
-        <details className="group rounded-md border px-4 py-3">
-          <summary className="flex cursor-pointer items-center justify-between text-sm select-none">
-            <span>More options{moreSet ? <span className="text-muted-foreground"> · {moreSet} set</span> : null}</span>
-            <span className="label">strength, mood, skip a bottle</span>
+        <details className="group border-t pt-4">
+          <summary className="flex cursor-pointer items-center justify-between text-sm font-medium select-none">
+            <span>More options{moreSet ? <span className="font-normal text-muted-foreground"> · {moreSet} set</span> : null}</span>
+            <span className="text-xs font-normal text-muted-foreground">Strength, mood, skip a bottle</span>
           </summary>
           <div className="mt-4 grid gap-6">
             <Chips label="How strong" value={ctx.desiredIntensity} options={[["soft", "Soft"], ["moderate", "Moderate"], ["strong", "Strong"]] as const} onChange={(v) => set("desiredIntensity", v)} allowNone />
@@ -171,12 +171,12 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
             </label>
             <Chips label="Mood (optional)" value={ctx.mood} options={[["fresh", "Fresh"], ["cozy", "Cozy"], ["confident", "Confident"], ["romantic", "Romantic"], ["calm", "Calm"]] as const} onChange={(v) => set("mood", v)} allowNone />
             <fieldset>
-              <legend className="label mb-2">Not today</legend>
+              <legend className="mb-2.5 text-sm font-medium">Not today</legend>
               <div className="flex flex-wrap gap-1.5">
                 {owned.map((o) => {
                   const on = ctx.excluded.includes(o.id);
                   return (
-                    <button key={o.id} type="button" aria-pressed={on} onClick={() => set("excluded", on ? ctx.excluded.filter((x) => x !== o.id) : [...ctx.excluded, o.id])} className={cn("rounded-full border px-3 py-1 text-xs", on ? "border-destructive/50 text-destructive line-through" : "border-foreground/20 text-muted-foreground hover:border-foreground/50")}>
+                    <button key={o.id} type="button" aria-pressed={on} onClick={() => set("excluded", on ? ctx.excluded.filter((x) => x !== o.id) : [...ctx.excluded, o.id])} className={cn("rounded-full border px-3 py-1 text-xs", on ? "border-destructive/50 text-destructive line-through" : "border-border text-muted-foreground hover:border-foreground/40")}>
                       {o.name}
                     </button>
                   );
@@ -198,14 +198,14 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
             Adjust
           </a>
         </p>
-        {!res && <div className="h-96 animate-pulse rounded-md border bg-muted/40" role="status" aria-label="Choosing" />}
+        {!res && <div className="h-96 animate-pulse rounded-2xl border bg-muted/40" role="status" aria-label="Choosing" />}
         {res && "code" in res && (
           <p role="alert" className="border-l-2 border-destructive pl-3 text-sm text-destructive">
             {res.message}
           </p>
         )}
         {res && "status" in res && res.status === "empty" && (
-          <div className="rounded-md border border-dashed p-10 text-center">
+          <div className="rounded-2xl border border-dashed p-10 text-center">
             <p className="font-heading text-2xl">No pick today</p>
             <p className="mt-2 text-sm text-muted-foreground">{res.message}</p>
           </div>
@@ -215,18 +215,18 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
             <TopPick pick={res.picks[0]} owned={byId.get(res.picks[0].fragranceId)} requestId={res.requestId} explanation={res.explanation} onlyOne={res.onlyOne} />
             {res.picks.length > 1 && (
               <div>
-                <p className="label mb-3">Or</p>
+                <p className="section-title mb-3">Other good options</p>
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {res.picks.slice(1).map((p) => (
-                    <li key={p.fragranceId} className="rounded-md border bg-card p-4">
+                    <li key={p.fragranceId} className="rounded-2xl border bg-card shadow-[var(--shadow-card)] p-4">
                       <div className="flex items-center gap-3">
-                        <ScentSwatch name={p.name} accords={byId.get(p.fragranceId)?.accords ?? []} size="sm" />
+                        <BottleStage name={p.name} accords={byId.get(p.fragranceId)?.accords ?? []} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="label">{p.brand}</p>
-                          <p className="font-heading text-xl leading-tight">{p.name}</p>
-                          <p className="text-xs text-muted-foreground">{p.factors.slice().sort((a, b) => b.value * b.weight - a.value * a.weight)[0]?.text}</p>
+                          <p className="text-xs text-muted-foreground">{p.brand}</p>
+                          <p className="truncate text-[15px] font-medium">{p.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">{p.factors.slice().sort((a, b) => b.value * b.weight - a.value * a.weight)[0]?.text}</p>
                         </div>
-                        <span className="font-mono text-sm tabular-nums">{p.score}</span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums" title="Estimated fit">{p.score}%</span>
                       </div>
                       <Feedback requestId={res.requestId} fragranceId={p.fragranceId} compact />
                     </li>
@@ -234,9 +234,7 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
                 </ul>
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
-              Picked from {res.considered} of your bottles by a deterministic ranker ({res.algorithmVersion}). Occasion fit is inferred from community data; treat it as a starting point.
-            </p>
+            <p className="text-xs text-muted-foreground">Chosen from your {res.considered} bottles using community data, so treat it as a starting point.</p>
           </div>
         )}
       </div>
@@ -246,52 +244,50 @@ export function DailySelector({ owned }: { owned: Owned[] }) {
 
 function TopPick({ pick, owned, requestId, explanation, onlyOne }: { pick: DailyPick; owned?: Owned; requestId: string | null; explanation?: { text: string; source: "ai" | "template" }; onlyOne: boolean }) {
   return (
-    <article className="grain overflow-hidden rounded-md border bg-card">
-      <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
-        <ScentSwatch name={pick.name} accords={owned?.accords ?? []} size="xl" className="justify-self-center" />
+    <article className="overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]">
+      <div className="grid gap-6 p-5 sm:grid-cols-[13rem_1fr] sm:gap-8 sm:p-7">
+        <BottleStage name={pick.name} accords={owned?.accords ?? []} size="lg" className="mx-auto max-w-[13rem]" />
         <div className="min-w-0">
-          <p className="label !text-primary">Today&apos;s pick</p>
-          <p className="label mt-3">{pick.brand}</p>
-          <h2 className="text-5xl leading-none">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">Today&apos;s pick</span>
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums">{pick.score}% fit</span>
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{pick.confidence[0].toUpperCase() + pick.confidence.slice(1)} confidence</span>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">{pick.brand}</p>
+          <h2 className="text-[2.25rem] leading-[1.05]">
             <Link href={`/app/fragrance/${pick.fragranceId}`} className="hover:underline">
               {pick.name}
             </Link>
           </h2>
           {explanation && (
-            <p className="mt-4 max-w-xl text-lg leading-relaxed">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed">
               {explanation.text}
-              <span className="ml-2 inline-flex items-center gap-1 align-middle font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
-                {explanation.source === "ai" ? (
-                  <>
-                    <Sparkles className="size-3" aria-hidden="true" /> written by AI from the factors below
-                  </>
-                ) : (
-                  "from the factors below"
-                )}
-              </span>
+              {explanation.source === "ai" && (
+                <span className="ml-1.5 inline-flex translate-y-0.5 text-muted-foreground" title="Summary written by AI from the reasons below">
+                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only">(summary written by AI from the reasons below)</span>
+                </span>
+              )}
             </p>
           )}
           {onlyOne && <p className="mt-2 text-sm text-warning">It&apos;s the only eligible bottle today, so it wins by default.</p>}
-          <dl className="mt-6 grid max-w-lg gap-2">
-            {pick.factors.map((f) => (
-              <div key={f.key} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-3 text-sm">
-                <dt className="label">{FACTOR_LABEL[f.key]}</dt>
-                <dd className="text-xs">
-                  <span className="mb-1 block h-1 rounded-full bg-muted" aria-hidden="true">
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(f.value * 100)}%` }} />
-                  </span>
-                  {f.text}
-                </dd>
-                <dd className="text-right font-mono text-[11px] text-muted-foreground tabular-nums" title="Weight after renormalisation">
-                  {Math.round(f.weight * 100)}%
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-6 rounded-xl bg-muted/60 p-4">
+            <p className="mb-3 text-sm font-medium">Why this pick</p>
+            <dl className="grid gap-2.5">
+              {pick.factors.map((f) => (
+                <div key={f.key} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-sm">
+                  <dt className="text-muted-foreground">{FACTOR_LABEL[f.key]}</dt>
+                  <dd>
+                    {f.text}
+                    <span className="mt-1 block h-1 rounded-full bg-border" aria-hidden="true">
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(f.value * 100)}%` }} />
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
           {pick.caveats.length > 0 && <p className="mt-3 text-xs text-warning">{pick.caveats.join(" · ")}</p>}
-          <p className="mt-3 label">
-            {pick.confidence} confidence · estimated fit {pick.score}
-          </p>
           <Feedback requestId={requestId} fragranceId={pick.fragranceId} />
         </div>
       </div>
@@ -317,17 +313,17 @@ function Feedback({ requestId, fragranceId, compact = false }: { requestId: stri
         <>
           <span className="text-xs text-muted-foreground">Why?</span>
           {REASONS.map(([v, l]) => (
-            <button key={v} type="button" onClick={() => send("not_for_me", v)} className="rounded-full border border-foreground/20 px-2.5 py-1 text-xs hover:border-foreground">
+            <button key={v} type="button" onClick={() => send("not_for_me", v)} className="rounded-full border border-border bg-card px-2.5 py-1 text-xs hover:border-foreground/40">
               {l}
             </button>
           ))}
         </>
       ) : (
         <>
-          <button type="button" disabled={!requestId} onClick={() => send("wore")} className={cn("inline-flex items-center gap-1.5 rounded-full bg-ink text-ink-foreground", compact ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm")}>
+          <button type="button" disabled={!requestId} onClick={() => send("wore")} className={cn("inline-flex items-center gap-1.5 rounded-full bg-ink font-medium text-ink-foreground", compact ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm")}>
             <Check className="size-4" aria-hidden="true" /> Wore this
           </button>
-          <button type="button" disabled={!requestId} onClick={() => setState("asking")} className={cn("inline-flex items-center gap-1.5 rounded-full border border-foreground/25", compact ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm")}>
+          <button type="button" disabled={!requestId} onClick={() => setState("asking")} className={cn("inline-flex items-center gap-1.5 rounded-full border border-border bg-card", compact ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm")}>
             <ThumbsDown className="size-4" aria-hidden="true" /> Not for me
           </button>
         </>

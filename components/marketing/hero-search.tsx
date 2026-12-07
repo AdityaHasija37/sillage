@@ -67,7 +67,7 @@ export function HeroSearch() {
         </p>
       )}
       {shown && (
-        <ul className="absolute inset-x-0 top-full z-20 mt-2 divide-y overflow-hidden rounded-md border bg-card shadow-[0_18px_40px_-20px_oklch(0.2_0.02_50/0.35)]" aria-label="Catalog matches">
+        <ul className="absolute inset-x-0 top-full z-20 mt-2 divide-y overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] shadow-[0_18px_40px_-20px_oklch(0.2_0.02_50/0.35)]" aria-label="Catalog matches">
           {shown.length === 0 && !loading && <li className="px-4 py-3 text-sm text-muted-foreground">No match. Try the brand name alone.</li>}
           {shown.map((f) => (
             <li key={f.id} className="flex items-center gap-3 px-4 py-2.5">

@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { ScentSwatch } from "@/components/fragrance/scent-swatch";
+import { Check } from "lucide-react";
+import { BottleStage } from "@/components/fragrance/bottle-stage";
 import { showcaseShelf } from "@/lib/catalog/showcase";
 
-/** Split screen: a quiet form on paper, and a shelf of real catalog bottles on ink. */
+/** Split screen: the form, and a preview of real catalog bottles with what Sillage does for them. */
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const shelf = await showcaseShelf(6);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
-      <div className="grain flex flex-col px-6 py-6 sm:px-12">
+      <div className="flex flex-col px-6 py-6 sm:px-12">
         <Link href="/" className="self-start rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           <Logo />
         </Link>
@@ -25,20 +26,27 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </Link>
         </p>
       </div>
-      <aside aria-hidden="true" className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-ink-foreground lg:flex">
-        <p className="font-mono text-[11px] tracking-[0.1em] text-[oklch(0.8_0.1_55)] uppercase">A companion for your collection</p>
-        <div>
-          <div className="flex items-end justify-around gap-4 border-b-[10px] border-[oklch(0.38_0.06_50)] px-2">
-            {shelf.map((f) => (
-              <ScentSwatch key={f.id} name={f.name} accords={f.accords} size="lg" className="-mb-px" />
-            ))}
-          </div>
-          <p className="mt-10 max-w-md font-heading text-4xl leading-tight">
-            “Show me what I own, what it says about my taste, and <em className="text-[oklch(0.82_0.1_55)]">what&apos;s actually worth buying next.</em>”
-          </p>
-          <p className="mt-3 text-sm text-ink-foreground/65">The job Sillage is built for.</p>
+      <aside aria-hidden="true" className="relative hidden flex-col justify-center gap-10 overflow-hidden bg-sidebar p-12 lg:flex xl:p-16">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+          {shelf.map((f) => (
+            <div key={f.id}>
+              <BottleStage name={f.name} accords={f.accords} className="shadow-[var(--shadow-card)]" />
+              <p className="mt-2 truncate text-xs text-muted-foreground">{f.brand}</p>
+              <p className="truncate text-sm font-medium">{f.name}</p>
+            </div>
+          ))}
         </div>
-        <p className="text-xs text-ink-foreground/65">Bottles shown are the most-voted fragrances in the catalog.</p>
+        <div className="max-w-md">
+          <p className="font-heading text-[2.25rem] leading-tight">Your shelf, understood.</p>
+          <ul className="mt-5 grid gap-2.5 text-[15px] text-muted-foreground">
+            {["A pick from your own bottles for today", "What your next bottle would add, or repeat", "Recommendations that say why they fit"].map((t) => (
+              <li key={t} className="flex items-center gap-2.5">
+                <Check className="size-4 shrink-0 text-primary" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </aside>
     </div>
   );

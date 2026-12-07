@@ -21,16 +21,15 @@ export function OfferPanel({ fragranceId, concentration, knownSizes }: { fragran
   const [pending, start] = useTransition();
 
   return (
-    <section aria-labelledby="offers-h" className="grain rounded-md border bg-card p-6 sm:p-8">
-      <p className="label">Price check</p>
-      <h2 id="offers-h" className="mt-1 text-4xl">
+    <section aria-labelledby="offers-h" className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <h2 id="offers-h" className="section-title">
         Compare prices
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Choose the exact bottle. Only listings with the same concentration and size count as matches.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="conc">Concentration</Label>
-          <select id="conc" value={conc} onChange={(e) => setConc(e.target.value as Concentration)} className="h-9 rounded-lg border bg-background px-2.5 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+          <select id="conc" value={conc} onChange={(e) => setConc(e.target.value as Concentration)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             {!concentration && <option value="">Choose…</option>}
             {CONCENTRATIONS.map((c) => (
               <option key={c} value={c}>
@@ -42,7 +41,7 @@ export function OfferPanel({ fragranceId, concentration, knownSizes }: { fragran
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="size">Size</Label>
-          <select id="size" value={size} onChange={(e) => setSize(Number(e.target.value))} className="h-9 rounded-lg border bg-background px-2.5 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+          <select id="size" value={size} onChange={(e) => setSize(Number(e.target.value))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             {sizes.map((s) => (
               <option key={s} value={s}>
                 {s} ml
@@ -104,7 +103,7 @@ function Results({ res }: { res: OffersResponse }) {
           Exact matches <span className="text-muted-foreground">({res.exact.length})</span>
         </h3>
         {res.exact.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">No verified offers found for this exact bottle.</p>
+          <p className="rounded-2xl border border-dashed px-3 py-4 text-sm text-muted-foreground">No verified offers found for this exact bottle.</p>
         ) : (
           <>
             <OfferTable rows={res.exact} basis={res.basis} live={res.provider.live} />

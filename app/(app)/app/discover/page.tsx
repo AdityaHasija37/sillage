@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search } from "lucide-react";
+import { PageHeader } from "@/components/app/page-header";
 import { Discover } from "@/components/discover/discover";
 import { getPreferences, listCollection } from "@/lib/collection/service";
 import { MODES, type Mode } from "@/lib/recommendation/engine";
@@ -14,19 +16,15 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/app/dis
   const daypart = params.daypart === "day" || params.daypart === "night" ? params.daypart : "";
   return (
     <div className="grid gap-6">
-      <header>
-        <p className="label">Discover</p>
-        <h1 className="mt-2 text-5xl sm:text-6xl">
-          Find your <em className="text-primary">next bottle.</em>
-        </h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Ranked against your {owned.length} bottle{owned.length === 1 ? "" : "s"} and your preferences. Every pick says why, and what&apos;s uncertain.</p>
-        <p className="mt-2 text-sm">
-          Already know the bottle you want?{" "}
-          <Link href="/app/wishlist#search" className="font-medium text-primary hover:underline">
-            Search and save it to your wishlist →
+      <PageHeader
+        title="Discover"
+        description={`Picks ranked against your ${owned.length} bottle${owned.length === 1 ? "" : "s"} and preferences. Every one says why it fits, and what's uncertain.`}
+        actions={
+          <Link href="/app/wishlist#search" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium shadow-[var(--shadow-card)] hover:bg-muted">
+            <Search className="size-4" aria-hidden="true" /> Know the bottle? Search it
           </Link>
-        </p>
-      </header>
+        }
+      />
       <Discover defaultBudget={prefs.budgetMax} ownedCount={owned.length} initialMode={mode} defaultIncludeAlternatives={prefs.includeAlternatives} initialSeason={season} initialDaypart={daypart} />
     </div>
   );

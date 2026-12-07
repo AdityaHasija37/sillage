@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FlaskConical, Plus, Scale, Sun } from "lucide-react";
+import { ArrowRight, ChevronRight, FlaskConical, Heart, Plus, Scale, Sparkles, Sun } from "lucide-react";
+import { PageHeader } from "@/components/app/page-header";
 import { CoverageGrid, FamilyBars } from "@/components/dashboard/charts";
+import { BottleStage } from "@/components/fragrance/bottle-stage";
 import { ScentSwatch } from "@/components/fragrance/scent-swatch";
-import { ScorePanel } from "@/components/intelligence/score-panel";
+import { ScoreSummary } from "@/components/intelligence/score-panel";
 import { getUser } from "@/lib/auth/session";
 import { listCollection } from "@/lib/collection/service";
-import { buildProfile, coverageCells, describeCoverage, type OwnedFragrance } from "@/lib/domain/profile";
+import { buildProfile, coverageCells, describeCoverage } from "@/lib/domain/profile";
 import { getCollectionScore } from "@/lib/intelligence/service";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your shelf" };
 
-const SENTIMENT_MARK = { love: "♥", like: "+", neutral: "·", dislike: "–" } as const;
-const SENTIMENT_WORD = { love: "loved", like: "liked", neutral: "neutral", dislike: "disliked" } as const;
-/** Shelf labels are tiny: drop the concentration ("Bleu de Chanel Eau de Parfum" → "Bleu de Chanel"). */
-const shelfName = (name: string) => name.replace(/\s+(Eau de (Parfum|Toilette|Cologne)|Extrait de Parfum|EDP|EDT)$/i, "") || name;
+const SENTIMENT_WORD = { love: "Loved", like: "Liked", neutral: "Neutral", dislike: "Not for me" } as const;
+const SHELF_PREVIEW = 10;
 
-export default async function ShelfPage() {
-  const user = await getUser();
+export default async function ShelfPage({ searchParams }: PageProps<"/app">) {
+  const [user, params] = await Promise.all([getUser(), searchParams]);
+  const welcome = params.welcome === "demo" && user?.isDemo;
   const supabase = await createClient();
   const [owned, score, { count: experiments }] = await Promise.all([
     listCollection(),
@@ -29,157 +30,181 @@ export default async function ShelfPage() {
 
   const profile = buildProfile(owned);
   const cells = coverageCells(owned);
-  const rows: (typeof owned)[] = [];
-  for (let i = 0; i < owned.length; i += 6) rows.push(owned.slice(i, i + 6));
+  const signature = profile.topAccords.slice(0, 2).map((a) => a.name);
+  const unrated = owned.filter((o) => !o.sentiment).length;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-14">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="label">Your shelf</p>
-          <h1 className="mt-2 text-5xl sm:text-6xl">
-            {owned.length} bottle{owned.length === 1 ? "" : "s"},{" "}
-            <em className="text-primary">{profile.topAccords.slice(0, 2).map((a) => a.name).join(" & ") || "still taking shape"}</em>
-          </h1>
-          <p className="mt-3 max-w-xl text-muted-foreground">
-            {profile.limited
-              ? owned.length < 5
-                ? `Add ${5 - owned.length} more for a clearer picture; rate the ones you have so Sillage learns what you like, not just what you own.`
-                : "Rate what you own: love, like or dislike. Ownership alone says little about taste."
-              : "Your signature accords, weighted by how much you like each bottle."}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/app/add" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm text-ink-foreground hover:bg-[color-mix(in_oklch,var(--ink),white_12%)]">
-            <Plus className="size-4" aria-hidden="true" /> Add a bottle
-          </Link>
-          <Link href="/app/collection" className="inline-flex h-10 items-center rounded-full border border-foreground/25 px-4 text-sm hover:border-foreground">
-            Manage
-          </Link>
-        </div>
-      </header>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-9">
+      <PageHeader
+        eyebrow="Your shelf"
+        title={`${owned.length} bottle${owned.length === 1 ? "" : "s"}`}
+        description={
+          profile.limited
+            ? owned.length < 5
+              ? `Add ${5 - owned.length} more and rate what you own; Sillage learns from what you love, not just what you have.`
+              : "Rate what you own so Sillage learns what you love, not just what you have."
+            : signature.length
+              ? `Your signature leans ${signature.join(" and ")}, weighted by the bottles you love most.`
+              : undefined
+        }
+        actions={
+          <>
+            <Link href="/app/collection" className="inline-flex h-9 items-center rounded-full border border-border bg-card px-4 text-sm font-medium shadow-[var(--shadow-card)] hover:bg-muted">
+              Manage
+            </Link>
+            <Link href="/app/add" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-ink-foreground hover:bg-[color-mix(in_oklch,var(--ink),white_14%)] lg:hidden">
+              <Plus className="size-4" aria-hidden="true" /> Add
+            </Link>
+          </>
+        }
+      />
 
-      <section aria-label="Your bottles" className="grain overflow-hidden rounded-md border bg-card/70 px-2 pt-8 pb-5 sm:px-8">
-        {rows.map((row, r) => (
-          <div key={r} className={r ? "mt-12" : ""}>
-            <ul className="shelf flex items-end justify-around gap-1 px-1 sm:gap-3 sm:px-2">
-              {row.map((o) => (
-                <li key={o.id} className="flex w-12 justify-center sm:w-24">
-                  <Link href={`/app/fragrance/${o.fragrance.id}`} className="group block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label={`${o.fragrance.brand} ${o.fragrance.name}${o.sentiment ? `, ${SENTIMENT_WORD[o.sentiment]}` : ", not rated"}`} title={`${o.fragrance.brand} ${o.fragrance.name}`}>
-                    <ScentSwatch name={o.fragrance.name} accords={o.fragrance.accords} size="md" className="-mb-px h-16 w-11 transition-transform duration-300 group-hover:-translate-y-1.5 sm:h-24 sm:w-[4.5rem]" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <ul className="mt-2 flex justify-around gap-1 px-1 sm:gap-3 sm:px-2" aria-hidden="true">
-              {row.map((o) => (
-                <li key={o.id} className="w-12 text-center sm:w-24">
-                  <span className="line-clamp-2 font-mono text-[9px] leading-tight tracking-wide text-muted-foreground uppercase sm:text-[10px]">{shelfName(o.fragrance.name)}</span>
-                  <span className="text-xs text-primary">{o.sentiment ? SENTIMENT_MARK[o.sentiment] : ""}</span>
-                </li>
-              ))}
-            </ul>
+      {welcome && (
+        <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-primary/20 bg-accent/60 px-5 py-4">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-[var(--shadow-card)]">
+            <Sparkles className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="font-medium">Welcome to your sample shelf</p>
+            <p className="text-muted-foreground">Private to you, deletes itself in 24 hours. Rate bottles, add new ones and try every tab.</p>
           </div>
-        ))}
-        <p className="mt-5 text-center text-[11px] text-muted-foreground">
-          <span className="text-primary">♥</span> loved · <span className="text-primary">+</span> liked · <span className="text-primary">·</span> neutral · tap a bottle for details
-        </p>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <ScorePanel score={score} />
-        <div className="grid content-start gap-4">
-          <Link href="/app/today" className="group rounded-md bg-ink p-6 text-ink-foreground transition-colors hover:bg-[color-mix(in_oklch,var(--ink),white_6%)]">
-            <Sun className="size-5 text-[oklch(0.8_0.1_55)]" aria-hidden="true" />
-            <p className="mt-3 font-heading text-3xl leading-tight">What should I wear today?</p>
-            <p className="mt-2 text-sm text-ink-foreground/70">Tell it the occasion and the weather; it picks from your own shelf and says why.</p>
-            <span className="mt-4 inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] uppercase">
-              Pick for today <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </span>
+          <Link href="/app/today" className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-ink-foreground">
+            Start with Today
           </Link>
-          <FeatureLink href="/app/score" icon={Scale} title="Thinking about a new bottle?" body="See what it would change about your score before you buy, including where it overlaps what you own." />
-          <FeatureLink href="/app/lab" icon={FlaskConical} title="Scent Lab" body={experiments ? `${experiments} layering experiment${experiments === 1 ? "" : "s"} saved. Try another pairing, or log how one wore.` : "Pair two of your bottles, see a predicted blend, then log how it actually wore."} />
         </div>
+      )}
+
+      {/* Today + score */}
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.15fr]">
+        <Link href="/app/today" className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-ink p-6 text-ink-foreground transition-colors hover:bg-[color-mix(in_oklch,var(--ink),white_6%)] sm:p-7">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium">
+              <Sun className="size-3.5" aria-hidden="true" /> Today
+            </span>
+            <p className="mt-5 font-heading text-[1.9rem] leading-tight">What should I wear today?</p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-foreground/70">Pick the occasion and Sillage chooses from your own shelf, with the weather in mind.</p>
+          </div>
+          <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium">
+            Get today&apos;s pick <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+          <ScentSwatch name={owned[0].fragrance.name} accords={owned[0].fragrance.accords} size="lg" className="pointer-events-none absolute right-7 bottom-6 hidden h-32 w-auto opacity-95 sm:block" />
+        </Link>
+        <ScoreSummary score={score} />
       </div>
 
-      <section aria-labelledby="reach-h" className="grid gap-8 lg:grid-cols-2">
-        <h2 id="reach-h" className="sr-only">
-          Where your shelf reaches
-        </h2>
-        <div>
-          <p className="label">Scent mix</p>
-          <p className="mt-1 mb-5 font-heading text-2xl">Bottles per family</p>
-          <FamilyBars counts={profile.familyCounts} total={owned.length} />
-        </div>
-        <div>
-          <p className="label">Wardrobe</p>
-          <p className="mt-1 mb-5 font-heading text-2xl">When you can wear them</p>
-          <CoverageGrid cells={cells} summary={describeCoverage(cells)} />
+      {/* Bottles */}
+      <section aria-labelledby="bottles-h">
+        <SectionHead id="bottles-h" title="Your bottles" href="/app/collection" link={owned.length > SHELF_PREVIEW ? `See all ${owned.length}` : "Manage"} />
+        {unrated > 0 && (
+          <p className="mb-4 rounded-xl border border-border bg-accent/50 px-4 py-2.5 text-sm text-accent-foreground">
+            {unrated} bottle{unrated === 1 ? " isn't" : "s aren't"} rated yet.{" "}
+            <Link href="/app/collection" className="font-medium underline underline-offset-2">
+              Rate {unrated === 1 ? "it" : "them"}
+            </Link>{" "}
+            for better picks.
+          </p>
+        )}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+          {owned.slice(0, SHELF_PREVIEW).map((o) => (
+            <li key={o.id}>
+              <Link href={`/app/fragrance/${o.fragrance.id}`} className="group block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none">
+                <div className="relative">
+                  <BottleStage name={o.fragrance.name} accords={o.fragrance.accords} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+                  {o.sentiment === "love" && (
+                    <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full bg-card/90 text-primary shadow-[var(--shadow-card)]">
+                      <Heart className="size-3.5 fill-current" aria-hidden="true" />
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2.5 truncate text-xs text-muted-foreground">{o.fragrance.brand}</p>
+                <p className="truncate text-sm font-medium group-hover:underline">{o.fragrance.name}</p>
+                <p className="sr-only">{o.sentiment ? SENTIMENT_WORD[o.sentiment] : "Not rated"}</p>
+              </Link>
+            </li>
+          ))}
+          {owned.length < 5 && (<li>
+            <Link href="/app/add" className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-input text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">
+              <Plus className="size-5" aria-hidden="true" />
+              Add a bottle
+            </Link>
+          </li>)}
+        </ul>
+      </section>
+
+      {/* Profile */}
+      <section aria-labelledby="profile-h">
+        <SectionHead id="profile-h" title="Your scent profile" href="/app/score" link="Full breakdown" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h3 className="section-title">Scent mix</h3>
+            <p className="mt-0.5 mb-5 text-sm text-muted-foreground">Bottles per fragrance family</p>
+            <FamilyBars counts={profile.familyCounts} total={owned.length} />
+          </div>
+          <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h3 className="section-title">When you can wear them</h3>
+            <p className="mt-0.5 mb-4 text-sm text-muted-foreground">Bottles suited to each season and time of day</p>
+            <CoverageGrid cells={cells} summary={describeCoverage(cells)} />
+          </div>
         </div>
       </section>
 
-      <RecentlyAdded owned={owned.slice(0, 4)} />
+      {/* Shortcuts */}
+      <section aria-label="More to explore" className="grid gap-3 sm:grid-cols-2">
+        <Shortcut href="/app/score" icon={Scale} title="Thinking about a new bottle?" body="See what it would add to your shelf, or repeat, before you buy." />
+        <Shortcut
+          href="/app/lab"
+          icon={FlaskConical}
+          title="Scent Lab"
+          body={experiments ? `${experiments} layering experiment${experiments === 1 ? "" : "s"} saved. Try a new pairing.` : "Pair two of your bottles and see how they might layer."}
+        />
+      </section>
     </div>
   );
 }
 
-function FeatureLink({ href, icon: Icon, title, body }: { href: string; icon: typeof Sun; title: string; body: string }) {
+function SectionHead({ id, title, href, link }: { id: string; title: string; href: string; link: string }) {
   return (
-    <Link href={href} className="group flex gap-4 rounded-md border bg-card p-5 transition-colors hover:border-foreground/40">
-      <Icon className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
-      <span>
-        <span className="block font-heading text-xl">{title}</span>
-        <span className="mt-1 block text-sm text-muted-foreground">{body}</span>
-      </span>
-    </Link>
+    <div className="mb-4 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="section-title !text-lg">
+        {title}
+      </h2>
+      <Link href={href} className="inline-flex items-center gap-0.5 text-sm font-medium text-primary hover:underline">
+        {link} <ChevronRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 
-function RecentlyAdded({ owned }: { owned: (OwnedFragrance & { id: string })[] }) {
+function Shortcut({ href, icon: Icon, title, body }: { href: string; icon: typeof Sun; title: string; body: string }) {
   return (
-    <section aria-labelledby="recent-h">
-      <div className="mb-4 flex items-baseline justify-between border-b pb-2">
-        <h2 id="recent-h" className="text-2xl">
-          Recently added
-        </h2>
-        <Link href="/app/collection" className="text-sm text-primary hover:underline">
-          Manage collection
-        </Link>
-      </div>
-      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-        {owned.map((o) => (
-          <li key={o.id} className="flex items-center gap-4">
-            <ScentSwatch name={o.fragrance.name} accords={o.fragrance.accords} size="sm" />
-            <div className="min-w-0">
-              <p className="label">{o.fragrance.brand}</p>
-              <Link href={`/app/fragrance/${o.fragrance.id}`} className="font-heading text-xl hover:underline">
-                {o.fragrance.name}
-              </Link>
-              <p className="truncate text-xs text-muted-foreground">{o.fragrance.accords.slice(0, 3).map((a) => a.name).join(" · ")}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Link href={href} className="group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-foreground/25 sm:p-5">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium">{title}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{body}</span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+    </Link>
   );
 }
 
 function EmptyShelf() {
   return (
-    <div className="mx-auto max-w-xl py-16 text-center">
-      <div className="shelf mx-auto mb-10 flex max-w-xs items-end justify-center gap-6 pb-0">
+    <div className="mx-auto max-w-lg py-12 text-center sm:py-20">
+      <div className="mx-auto mb-8 flex max-w-xs items-end justify-center gap-3">
         {[["citrus", "aromatic"], ["amber", "vanilla"], ["rose", "woody"]].map(([a, b], i) => (
-          <ScentSwatch key={i} name={`${a}${b}`} accords={[{ name: a, strength: 60 }, { name: b, strength: 40 }]} size="md" className="-mb-px opacity-40" />
+          <BottleStage key={i} name={`${a}${b}`} accords={[{ name: a, strength: 60 }, { name: b, strength: 40 }]} className={i === 1 ? "w-28" : "w-20 opacity-70"} />
         ))}
       </div>
-      <p className="label">An empty shelf</p>
-      <h1 className="mt-3 text-5xl">Start with what you own</h1>
-      <p className="mt-4 text-muted-foreground">Add the bottles on your shelf; five is a good start. Search covers about 40,000 fragrances, typos and all.</p>
+      <h1 className="text-[2.25rem] leading-tight">Start with what you own</h1>
+      <p className="mt-3 text-muted-foreground">Add the bottles on your shelf; five is a good start. Search covers 40,000+ fragrances, typos and all.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/app/add" className="inline-flex h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-ink-foreground">
+        <Link href="/app/add" className="inline-flex h-11 items-center gap-1.5 rounded-full bg-ink px-5 font-medium text-ink-foreground">
           <Plus className="size-4" aria-hidden="true" /> Add your first bottle
         </Link>
-        <Link href="/app/preferences" className="inline-flex h-11 items-center rounded-full border border-foreground/25 px-5">
+        <Link href="/app/preferences" className="inline-flex h-11 items-center rounded-full border border-border bg-card px-5 font-medium">
           Set preferences first
         </Link>
       </div>

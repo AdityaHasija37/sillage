@@ -14,7 +14,7 @@ const BAND_COPY: Record<string, string> = {
 export function ScorePanel({ score, compact = false }: { score: CollectionScore; compact?: boolean }) {
   if (score.status === "empty") {
     return (
-      <section aria-labelledby="score-h" className="rounded-md border border-dashed p-6">
+      <section aria-labelledby="score-h" className="rounded-2xl border border-dashed p-6">
         <p className="label">Collection score</p>
         <h2 id="score-h" className="mt-2 text-3xl">
           No score yet
@@ -27,7 +27,7 @@ export function ScorePanel({ score, compact = false }: { score: CollectionScore;
     );
   }
   return (
-    <section aria-labelledby="score-h" className="rounded-md border bg-card">
+    <section aria-labelledby="score-h" className="rounded-2xl border bg-card shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b p-6">
         <div>
           <p className="label">Collection score</p>
@@ -35,12 +35,12 @@ export function ScorePanel({ score, compact = false }: { score: CollectionScore;
             Collection score
           </h2>
           <p className="mt-1 flex items-baseline gap-3">
-            <span className="font-heading text-7xl leading-none tabular-nums">{score.overallScore}</span>
-            <span className="font-heading text-2xl text-primary italic">{BAND_COPY[score.band]}</span>
+            <span className="font-heading text-6xl leading-none tabular-nums">{score.overallScore}</span>
+            <span className="text-lg font-medium text-primary">{BAND_COPY[score.band]}</span>
           </p>
         </div>
         <div className="text-right">
-          <p className={cn("label", score.confidence === "low" && "!text-warning")}>{score.confidence} confidence</p>
+          <p className={cn("label", score.confidence === "low" && "!text-warning")}>{score.confidence[0].toUpperCase() + score.confidence.slice(1)} confidence</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {score.collectionSize} bottle{score.collectionSize === 1 ? "" : "s"} · data {Math.round(score.completeness * 100)}% complete
           </p>
@@ -53,7 +53,7 @@ export function ScorePanel({ score, compact = false }: { score: CollectionScore;
               {d.label}
               <span className="group relative">
                 <Info className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-64 -translate-x-1/2 rounded-sm bg-ink p-2.5 text-xs leading-relaxed text-ink-foreground group-hover:block">
+                <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-ink p-2.5 text-xs leading-relaxed text-ink-foreground group-hover:block">
                   {DIMENSION_HELP[d.key]} Weight {Math.round(SCORE_WEIGHTS[d.key] * 100)}%.
                 </span>
               </span>
@@ -62,7 +62,7 @@ export function ScorePanel({ score, compact = false }: { score: CollectionScore;
             <dd className="order-3 col-span-2 h-1.5 rounded-full bg-muted sm:order-none sm:col-span-1" aria-hidden="true">
               {d.score != null && <span className="block h-full rounded-full bg-primary" style={{ width: `${d.score}%` }} />}
             </dd>
-            <dd className="text-right font-mono text-sm tabular-nums">
+            <dd className="text-right text-sm font-medium tabular-nums">
               {d.score == null ? <span className="label">n/a</span> : d.score}
               {d.provisional && <span className="sr-only"> (provisional)</span>}
             </dd>
@@ -106,9 +106,45 @@ export function ScorePanel({ score, compact = false }: { score: CollectionScore;
           </p>
           <p>A lower score doesn&apos;t mean bad fragrances. It describes how far your shelf reaches across seasons, occasions and styles. Owning more bottles doesn&apos;t raise it by itself, and it&apos;s never compared with other people.</p>
           {score.missingData.length > 0 && <p>Missing: {score.missingData.join("; ")}.</p>}
-          <p className="font-mono">Algorithm {score.algorithmVersion}</p>
+          <p>Algorithm {score.algorithmVersion}</p>
         </div>
       </details>
+    </section>
+  );
+}
+
+/** Compact score card for the Shelf home: the number, band, confidence and the three weakest areas. */
+export function ScoreSummary({ score }: { score: CollectionScore }) {
+  if (score.status === "empty") return <ScorePanel score={score} />;
+  const dims = score.dimensions.filter((d) => d.score != null);
+  return (
+    <section aria-labelledby="score-sum-h" className="flex flex-col rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)] sm:p-7">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="score-sum-h" className="label">
+            Collection score
+          </h2>
+          <p className="mt-2 flex items-baseline gap-2.5">
+            <span className="font-heading text-6xl leading-none tabular-nums">{score.overallScore}</span>
+            <span className="text-base font-medium text-primary">{BAND_COPY[score.band]}</span>
+          </p>
+        </div>
+        <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", score.confidence === "low" ? "bg-warning/10 text-warning" : "bg-success/10 text-success")}>{score.confidence[0].toUpperCase() + score.confidence.slice(1)} confidence</span>
+      </div>
+      <dl className="mt-6 grid gap-3">
+        {dims.map((d) => (
+          <div key={d.key} className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-3 text-sm">
+            <dt className="truncate text-muted-foreground">{d.label}</dt>
+            <dd className="h-1.5 rounded-full bg-muted" aria-hidden="true">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${d.score}%` }} />
+            </dd>
+            <dd className="text-right font-medium tabular-nums">{d.score}</dd>
+          </div>
+        ))}
+      </dl>
+      <Link href="/app/score" className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-medium text-primary hover:underline">
+        Strengths, gaps and what a new bottle would change <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
     </section>
   );
 }

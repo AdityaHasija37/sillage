@@ -89,6 +89,8 @@ The last one is my favourite: a transparency feature paid for itself within an h
 
 The first version worked but looked generic. I redesigned it as an editorial product (serif display type, paper and ink, drawn bottles that vary per fragrance) and made the agent's permissions visible on the landing page, the advisor page and How it works, because "what can the AI do to my data?" is the first question a careful user asks. A later [UX audit](../design/UX-AUDIT-2026-10.md) shipped eight fixes, led by answer-first layouts on phones and formatted advisor answers, and caught a demo bug that showed a wrong bottle as an exact price match.
 
+The editorial look had a cost I only saw later: it read as an AI project, not an app. Mono captions, italic headlines and system internals (tool lists, guardrail panels, ranker versions) sat on every screen, and the home page was a 6,800-pixel case study that overflowed on phones. Version 2 of the UI ([DEC-62](../DECISIONS.md)) gives it a real app frame (sidebar on desktop, bottom tabs on phones), product-style bottle tiles, one button style and sentence-case labels, and moves the evidence behind one click: "How I got this" under each advisor answer, "Details" on each recommendation, and the full story on How it works and Evals. The landing page ([DEC-63](../DECISIONS.md)) now leads with the product itself: real screenshots, three things it does for you, and the eval numbers as proof. Transparency didn't go away. It stopped being the first thing on every screen.
+
 ## Results
 
 | | Measured |

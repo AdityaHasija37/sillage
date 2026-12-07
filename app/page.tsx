@@ -1,245 +1,354 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Minus, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Compass,
+  ShieldCheck,
+  Sun,
+  Scale,
+} from "lucide-react";
 import { SubmitButton } from "@/components/forms/submit-button";
-import { ScentSwatch } from "@/components/fragrance/scent-swatch";
-import { AgentWalkthrough } from "@/components/marketing/agent-walkthrough";
 import { FeatureGuide, GetStarted } from "@/components/marketing/feature-guide";
-import { HeroSearch } from "@/components/marketing/hero-search";
-import { GITHUB_URL, SiteFooter, SiteHeader } from "@/components/marketing/site-header";
-import { showcaseShelf } from "@/lib/catalog/showcase";
+import {
+  GITHUB_URL,
+  SiteFooter,
+  SiteHeader,
+} from "@/components/marketing/site-header";
 import { demoEnabled } from "@/lib/demo/provision";
-import { FAMILY_LABEL, type Fragrance } from "@/lib/domain/fragrance";
 import { startDemo } from "@/app/demo/actions";
 import evals from "@/docs/evals/latest.json";
+import { cn } from "@/lib/utils";
 
-const BRANDS = ["Dior", "Chanel", "Creed", "Le Labo", "Maison Francis Kurkdjian", "Lattafa", "Tom Ford", "Guerlain", "Hermès", "Byredo", "Armaf", "Parfums de Marly", "Diptyque", "Yves Saint Laurent", "Xerjoff", "Amouage"];
+const BRANDS = [
+  "Dior",
+  "Chanel",
+  "Creed",
+  "Le Labo",
+  "Tom Ford",
+  "Lattafa",
+  "Guerlain",
+  "Hermès",
+  "Byredo",
+  "Armaf",
+  "Parfums de Marly",
+  "Diptyque",
+  "Xerjoff",
+  "Amouage",
+];
+
+const STORIES = [
+  {
+    icon: Sun,
+    tab: "Today",
+    title: "Stop standing at the shelf, undecided.",
+    body: "Tell Sillage the occasion and it picks from the bottles you already own, with your local weather in mind and the reasons spelled out.",
+    points: [
+      "A pick in two taps",
+      "Why it fits, factor by factor",
+      "It learns from what you actually wear",
+    ],
+    image: "/landing/today.webp",
+    alt: "The Today screen: Wood Sage & Sea Salt picked for a daily, daytime occasion, with the reasons it fits",
+  },
+  {
+    icon: Compass,
+    tab: "Discover",
+    title: "Your next bottle, not another repeat.",
+    body: "Choose more of what you love, a new direction, or the gaps your shelf is missing. Every suggestion says why it suits you and what's uncertain.",
+    points: [
+      "Ranked against your shelf and budget",
+      "Budget alternatives, clearly labelled",
+      "Prices compared for the exact bottle",
+    ],
+    image: "/landing/discover.webp",
+    alt: "The Discover screen: ranked suggestions, each with an estimated fit and the reasons behind it",
+  },
+  {
+    icon: Scale,
+    tab: "Collection score",
+    title: "See what a bottle would change, before you buy it.",
+    body: "Your score shows how well your shelf covers seasons, occasions and styles. Preview any fragrance to see whether it fills a gap or just overlaps.",
+    points: [
+      "Coverage by season and time of day",
+      "Overlaps flagged before you buy",
+      "Strengths and gaps in plain words",
+    ],
+    image: "/landing/score.webp",
+    alt: "The Collection score screen: a score of 82 with season, occasion and diversity breakdowns",
+  },
+] as const;
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const [params, shelf] = await Promise.all([searchParams, showcaseShelf(10)]);
+  const params = await searchParams;
   const showDemo = demoEnabled();
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh overflow-x-clip">
       <SiteHeader />
       <main>
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="grain">
-          <div className="mx-auto grid max-w-6xl gap-14 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
-            <div>
-              <p className="label">No. 01 · A companion for your collection</p>
-              <h1 className="mt-5 text-6xl leading-[0.95] sm:text-7xl lg:text-[5.4rem]">
-                Know your shelf.
-                <br />
-                <em className="text-primary">Find your next bottle.</em>
-              </h1>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                Sillage reads the fragrances you own, shows what they say about your taste and where your shelf has gaps, then suggests what to try next, and explains every pick.
+        <section className="relative">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklch,var(--primary),transparent_88%),transparent)]"
+          />
+          <div className="mx-auto max-w-6xl px-4 pt-14 text-center sm:px-6 sm:pt-20 lg:pt-24">
+            <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-[var(--shadow-card)]">
+              <span
+                className="size-1.5 rounded-full bg-success"
+                aria-hidden="true"
+              />
+              Free · {evals.catalog.fragrances.toLocaleString("en-US")}{" "}
+              fragrances · try it without signing up
+            </p>
+            <h1 className="mx-auto mt-6 max-w-4xl text-[2.9rem] leading-[1] sm:text-[4.25rem] lg:text-[5.25rem]">
+              Know your shelf.
+              <span className="block text-primary">Find your next bottle.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              Sillage learns your taste from the fragrances you own, picks what
+              to wear today, and finds what to try next, with every suggestion
+              explained.
+            </p>
+            {params.demo === "busy" && (
+              <p
+                role="alert"
+                className="mx-auto mt-6 max-w-md rounded-xl border border-warning/40 bg-warning/5 px-4 py-2.5 text-sm"
+              >
+                The demo is busy right now. Try again in a minute, or create a
+                free account.
               </p>
-              <div className="mt-9">
-                <HeroSearch />
-              </div>
-              {params.demo === "busy" && (
-                <p role="alert" className="mt-6 border-l-2 border-warning pl-3 text-sm">
-                  The demo is busy right now. Try again in a minute, or create a free account.
-                </p>
+            )}
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              {showDemo && (
+                <form action={startDemo}>
+                  <SubmitButton
+                    size="lg"
+                    className="h-12 px-6 text-base"
+                    pendingLabel="Stocking your sample shelf…"
+                  >
+                    Open a sample shelf <ArrowRight aria-hidden="true" />
+                  </SubmitButton>
+                </form>
               )}
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {showDemo && (
-                  <form action={startDemo}>
-                    <SubmitButton size="lg" className="h-12 rounded-full bg-ink px-6 text-base text-ink-foreground hover:bg-[color-mix(in_oklch,var(--ink),white_12%)]" pendingLabel="Stocking your sample shelf…">
-                      Open a sample shelf <ArrowRight aria-hidden="true" />
-                    </SubmitButton>
-                  </form>
-                )}
-                <Link href="/register" className="text-sm underline decoration-border underline-offset-4 hover:decoration-primary">
-                  or start your own, free
-                </Link>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">No sign-up for the sample: six bottles, ready in seconds, gone after 24 hours.</p>
-              <p className="mt-8 border-t border-foreground/15 pt-4 text-sm text-muted-foreground">
-                Want to know more about the project?{" "}
-                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
-                  See how it was built on GitHub <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </p>
-            </div>
-            <ShelfScene shelf={shelf} />
-          </div>
-        </section>
-
-        {/* ── Brand marquee ─────────────────────────────────────── */}
-        <div className="overflow-hidden border-y border-foreground/15 bg-ink py-3 text-ink-foreground" aria-hidden="true">
-          <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-10 motion-reduce:animate-none">
-            {[...BRANDS, ...BRANDS].map((b, i) => (
-              <span key={i} className="font-heading text-xl whitespace-nowrap italic opacity-80">
-                {b} <span className="ml-10 not-italic opacity-40">·</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* ── What you can do, and how to start ─────────────────── */}
-        <FeatureGuide />
-        <GetStarted>
-          {showDemo && (
-            <form action={startDemo}>
-              <SubmitButton size="lg" className="h-12 rounded-full bg-ink px-6 text-base text-ink-foreground hover:bg-[color-mix(in_oklch,var(--ink),white_12%)]" pendingLabel="Stocking your sample shelf…">
-                Try it on a sample shelf <ArrowRight aria-hidden="true" />
-              </SubmitButton>
-            </form>
-          )}
-          <Link href="/register" className="text-sm underline decoration-border underline-offset-4 hover:decoration-primary">
-            or start your own, free
-          </Link>
-        </GetStarted>
-
-        {/* ── The problem ───────────────────────────────────────── */}
-        <section className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <p className="label">The problem</p>
-            <h2 className="mt-4 text-5xl leading-[1.02]">
-              Twelve bottles in, people still buy <em>the wrong next one.</em>
-            </h2>
-          </div>
-          <ol className="grid gap-8 border-l border-foreground/15 pl-8">
-            <Problem n="01" title="A fifth fresh blue scent">
-              Without seeing the shelf as a whole, it&apos;s easy to keep buying the same profile under different names, and to miss that nothing covers a summer evening.
-            </Problem>
-            <Problem n="02" title="Advice that doesn’t know you">
-              Databases know every perfume but not your collection. Chatbots recommend confidently, don&apos;t know what you own, and will invent a price if you ask.
-            </Problem>
-            <Problem n="03" title="The right scent, the wrong bottle">
-              The cheapest-looking listing is often the EDT when you wanted the EDP, a 50 ml, a tester or a flanker with a similar name.
-            </Problem>
-          </ol>
-        </section>
-
-        {/* ── Comparison ────────────────────────────────────────── */}
-        <section className="border-y border-foreground/15 bg-card/70">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-4xl">Why not just use…</h2>
-              <p className="max-w-sm text-sm text-muted-foreground">Sillage connects the pieces the usual tools keep separate.</p>
-            </div>
-            <div className="mt-8 overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-foreground/20">
-                    <th scope="col" className="py-3 pr-4 font-normal">
-                      <span className="sr-only">Capability</span>
-                    </th>
-                    {["Fragrance database", "A chatbot", "A spreadsheet", "Sillage"].map((h) => (
-                      <th key={h} scope="col" className={`label px-3 py-3 text-center ${h === "Sillage" ? "!text-primary" : ""}`}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-sm">
-                  {(
-                    [
-                      ["Knows what you own and how you rate it", "no", "no", "yes", "yes"],
-                      ["Spots the gaps in your collection", "no", "partly", "no", "yes"],
-                      ["Explains why a pick fits, with caveats", "no", "partly", "no", "yes"],
-                      ["Can't invent a fragrance or a price", "yes", "no", "yes", "yes"],
-                      ["Checks prices for the exact bottle", "no", "no", "no", "yes"],
-                    ] as const
-                  ).map(([cap, ...cells]) => (
-                    <tr key={cap} className="border-b border-foreground/10">
-                      <th scope="row" className="py-3.5 pr-4 font-normal">
-                        {cap}
-                      </th>
-                      {cells.map((c, i) => (
-                        <td key={i} className={`px-3 py-3.5 text-center ${i === 3 ? "bg-accent/50" : ""}`}>
-                          <Mark v={c} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Three acts ────────────────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-          <p className="label">A closer look</p>
-          <div className="mt-10 grid gap-20">
-            <Act n="I" title="Your shelf, mapped" body="Add what you own (typos are fine). Rate what you love; ownership alone counts for little. Sillage shows your scent mix, your signature accords and which seasons and times of day you can actually cover.">
-              <CoverageSample />
-            </Act>
-            <Act flip n="II" title="Three ways to look for the next one" body="Similar, for more of what you love. Different, for a real change that still connects to your taste. Fill gaps, for what your shelf is missing. A deterministic engine ranks 3,000 well-reviewed candidates and every pick says why, and what's uncertain.">
-              <PickSample />
-            </Act>
-            <Act n="III" title="A price check for the exact bottle" body="Choose the concentration and size. Testers, flankers, wrong sizes and gift sets are set aside with the reason shown, and totals are only compared when shipping is known.">
-              <OfferSample />
-            </Act>
-          </div>
-        </section>
-
-        {/* ── The agent ─────────────────────────────────────────── */}
-        <section id="advisor" className="bg-ink text-ink-foreground">
-          <div className="mx-auto grid max-w-6xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.08em] text-[oklch(0.78_0.1_55)] uppercase">The advisor</p>
-              <h2 className="mt-4 text-5xl leading-[1.02]">
-                An agent with a job description, <em className="text-[oklch(0.8_0.1_55)]">not a chatbot with opinions.</em>
-              </h2>
-              <p className="mt-6 leading-relaxed text-ink-foreground/75">
-                Some questions need several steps: read the shelf, decide which kind of search fits, run it, look closer at the best pick, maybe price it, then explain. That&apos;s what the advisor does. It&apos;s an AI agent (Claude or Gemini) that plans and calls Sillage&apos;s own tools. It never ranks fragrances itself and never touches your data without asking.
-              </p>
-              <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-white/10 bg-white/10 text-sm sm:grid-cols-3">
-                <Perm title="Reads" items={["Your profile and ratings", "The catalog", "Engine results", "Prices for one bottle"]} />
-                <Perm title="Proposes" items={["Saving to your wishlist", "Avoiding a note", "A new budget"]} note="You confirm with a click" />
-                <Perm title="Never" items={["Picks or ranks on its own", "Cites what no tool returned", "Quotes an unverified price", "Buys anything"]} />
-              </dl>
-              <p className="mt-6 text-sm text-ink-foreground/60">
-                One agent, ten typed tools, at most six steps per answer. No model configured? It falls back to a rule-based mode that uses the same engine and says so.{" "}
-                <Link href="/how-it-works#advisor" className="underline underline-offset-4 hover:text-ink-foreground">
-                  The full design
-                </Link>
-              </p>
-            </div>
-            <div className="rounded-md border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-              <AgentWalkthrough />
-            </div>
-          </div>
-        </section>
-
-        {/* ── Proof ─────────────────────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-            <div>
-              <p className="label">Measured, not claimed</p>
-              <h2 className="mt-4 text-4xl leading-tight">Tested against cases written before the first run.</h2>
-              <Link href="/evals" className="mt-5 inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline">
-                Every case and result <ArrowRight className="size-4" aria-hidden="true" />
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center rounded-full border border-border bg-card px-6 text-base font-medium shadow-[var(--shadow-card)] hover:bg-muted"
+              >
+                Create a free account
               </Link>
             </div>
-            <dl className="grid grid-cols-2 gap-x-8 gap-y-10 border-t border-foreground/15 pt-8 sm:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-              <Proof value={evals.catalog.fragrances.toLocaleString("en-US")} label="fragrances searchable" />
-              <Proof value={`${Math.round(evals.offers.precision * 100)}%`} label={`precision matching the exact bottle (${evals.offers.pairs} tricky listings)`} />
-              <Proof value={`${evals.recommendations.passed}/${evals.recommendations.total}`} label="shopper personas fully passing" />
-              <Proof value={String(evals.grounding.fabricated)} label="invented products or prices reaching users" />
+            <p className="mt-4 text-sm text-muted-foreground">
+              The sample shelf has six bottles, is ready in seconds and deletes
+              itself after 24 hours.
+            </p>
+          </div>
+
+          <div className="relative mx-auto mt-14 max-w-6xl px-4 sm:mt-16 sm:px-6">
+            <div className="mx-auto w-[min(78vw,300px)] overflow-hidden rounded-[2.4rem] border-[8px] border-ink bg-ink shadow-[var(--shadow-raised)] sm:hidden">
+              <Image
+                src="/landing/phone-shelf.webp"
+                alt="The Sillage shelf on a phone"
+                width={780}
+                height={1688}
+                sizes="300px"
+                priority
+                className="rounded-[1.9rem]"
+              />
+            </div>
+            <Frame
+              className="hidden sm:block"
+              src="/landing/shelf.webp"
+              alt="The Sillage shelf: six bottles, a collection score of 82, and a link to today's pick"
+              priority
+            />
+            <div className="absolute -bottom-10 right-0 hidden w-[200px] overflow-hidden rounded-[2.2rem] border-[7px] border-ink bg-ink shadow-[var(--shadow-raised)] md:block lg:-right-6 lg:w-[230px]">
+              <Image
+                src="/landing/phone-today.webp"
+                alt="Today's pick on a phone"
+                width={780}
+                height={1688}
+                sizes="230px"
+                className="rounded-[1.7rem]"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Brands ───────────────────────────────────────────── */}
+        <section
+          aria-label="Catalog coverage"
+          className="mx-auto mt-20 max-w-5xl px-4 text-center sm:mt-28 sm:px-6"
+        >
+          <p className="text-sm text-muted-foreground">
+            Search covers the bottles you actually own, from designer to niche
+            to dupes
+          </p>
+          <ul className="mt-5 flex flex-wrap justify-center gap-x-7 gap-y-3">
+            {BRANDS.map((b) => (
+              <li
+                key={b}
+                className="font-heading text-xl text-foreground/55 sm:text-2xl"
+              >
+                {b}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ── Feature stories ──────────────────────────────────── */}
+        <section
+          aria-labelledby="stories-h"
+          className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-32"
+        >
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-medium text-primary">What it does</p>
+            <h2
+              id="stories-h"
+              className="mt-3 text-[2.25rem] leading-tight sm:text-[3rem]"
+            >
+              Everything starts from what you own.
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Add your bottles once. Every screen after that is about you, not a
+              generic bestseller list.
+            </p>
+          </div>
+          <div className="mt-16 grid gap-20 sm:gap-28">
+            {STORIES.map((s, i) => (
+              <Story key={s.tab} {...s} flip={i % 2 === 1} />
+            ))}
+          </div>
+        </section>
+
+        {/* ── All six tabs ─────────────────────────────────────── */}
+        <FeatureGuide />
+
+        {/* ── Getting started ──────────────────────────────────── */}
+        <GetStarted />
+
+        {/* ── Trust ────────────────────────────────────────────── */}
+        <section
+          aria-labelledby="trust-h"
+          className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28"
+        >
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+            <div>
+              <p className="text-sm font-medium text-primary">
+                Honest by design
+              </p>
+              <h2
+                id="trust-h"
+                className="mt-3 text-[2.25rem] leading-tight sm:text-[2.75rem]"
+              >
+                Suggestions you can check.
+              </h2>
+              <ul className="mt-6 grid gap-4 text-[15px]">
+                {[
+                  [
+                    "Every pick explains itself",
+                    "Why it fits, what's uncertain, and how it was ranked.",
+                  ],
+                  [
+                    "Only real bottles and prices",
+                    "The AI advisor can't mention a fragrance or a price that Sillage didn't find.",
+                  ],
+                  [
+                    "No affiliate links",
+                    "Price checks compare stores for the exact bottle, and nobody pays to be listed.",
+                  ],
+                ].map(([t, d]) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                      <Check className="size-3.5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="font-medium">{t}</span>
+                      <span className="block text-muted-foreground">{d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/evals"
+                className="mt-7 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                See how it&apos;s tested{" "}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <dl className="grid grid-cols-2 gap-3">
+              <Stat
+                value={evals.catalog.fragrances.toLocaleString("en-US")}
+                label="fragrances you can search"
+              />
+              <Stat
+                value={`${Math.round(evals.offers.precision * 100)}%`}
+                label="accuracy matching the exact bottle in price checks"
+              />
+              <Stat
+                value={`${evals.recommendations.passed}/${evals.recommendations.total}`}
+                label="shopper test cases passing in full"
+              />
+              <Stat
+                value={String(evals.grounding.fabricated)}
+                label="made-up products or prices shown to users in testing"
+                icon
+              />
             </dl>
           </div>
         </section>
 
-        {/* ── Close ─────────────────────────────────────────────── */}
-        <section className="grain border-t border-foreground/15">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-4 py-20 sm:px-6">
-            <h2 className="max-w-xl text-5xl leading-[1.02]">
-              Two minutes with a <em className="text-primary">sample shelf.</em>
-            </h2>
-            {showDemo && (
-              <form action={startDemo}>
-                <SubmitButton size="lg" className="h-12 rounded-full bg-ink px-6 text-base text-ink-foreground hover:bg-[color-mix(in_oklch,var(--ink),white_12%)]" pendingLabel="Stocking your sample shelf…">
-                  Open the sample shelf <ArrowRight aria-hidden="true" />
-                </SubmitButton>
-              </form>
-            )}
+        {/* ── Close ────────────────────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+          <div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-ink-foreground sm:px-12 sm:py-20">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_50%_0%,color-mix(in_oklch,var(--primary),transparent_70%),transparent)]"
+            />
+            <div className="relative">
+              <h2 className="mx-auto max-w-2xl text-[2.25rem] leading-tight sm:text-[3.25rem]">
+                See your shelf the way Sillage does.
+              </h2>
+              <p className="mx-auto mt-4 max-w-lg text-ink-foreground/70">
+                Two minutes with a sample shelf shows you every tab. No email,
+                nothing to install.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                {showDemo && (
+                  <form action={startDemo}>
+                    <SubmitButton
+                      size="lg"
+                      className="h-12 bg-card px-6 text-base text-foreground hover:bg-card/90"
+                      pendingLabel="Stocking your sample shelf…"
+                    >
+                      Open the sample shelf <ArrowRight aria-hidden="true" />
+                    </SubmitButton>
+                  </form>
+                )}
+                <Link
+                  href="/register"
+                  className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-base font-medium hover:bg-white/10"
+                >
+                  Create a free account
+                </Link>
+              </div>
+              <p className="mt-10 text-sm text-ink-foreground/60">
+                Want to know more about the project?{" "}
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-0.5 font-medium text-ink-foreground underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                >
+                  See how it was built on GitHub{" "}
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </p>
+            </div>
           </div>
         </section>
       </main>
@@ -248,182 +357,128 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   );
 }
 
-function ShelfScene({ shelf }: { shelf: Fragrance[] }) {
-  const rows = [shelf.slice(0, 5), shelf.slice(5, 10)];
+/** A product screenshot in a light browser frame. */
+function Frame({
+  src,
+  alt,
+  priority = false,
+  className,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+  className?: string;
+}) {
   return (
-    <figure aria-label="A shelf of real fragrances from the catalog" className="relative self-center">
-      <div className="rounded-md border border-foreground/15 bg-card/80 px-6 pt-8 pb-4 shadow-[0_30px_60px_-40px_oklch(0.2_0.02_50/0.5)]">
-        {rows.map((row, r) => (
-          <div key={r} className={r ? "mt-10" : ""}>
-            <div className="shelf flex items-end justify-around gap-2 px-1">
-              {row.map((f) => (
-                <ScentSwatch key={f.id} name={f.name} accords={f.accords} size="md" className="-mb-px" />
-              ))}
-            </div>
-            <div className="mt-2 flex justify-around gap-2">
-              {row.map((f) => (
-                <span key={f.id} className="w-[4.5rem] truncate text-center font-mono text-[9px] tracking-wide text-muted-foreground uppercase" title={`${f.brand} ${f.name}`}>
-                  {f.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+    <div
+      className={cn(
+        "overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-raised)] sm:rounded-3xl",
+        className,
+      )}
+    >
+      <div
+        className="flex items-center gap-1.5 border-b bg-sidebar px-4 py-2.5"
+        aria-hidden="true"
+      >
+        <span className="size-2.5 rounded-full bg-foreground/15" />
+        <span className="size-2.5 rounded-full bg-foreground/15" />
+        <span className="size-2.5 rounded-full bg-foreground/15" />
+        <span className="mx-auto hidden rounded-md bg-card px-16 py-0.5 text-[11px] text-muted-foreground sm:block">
+          sillage-rosy.vercel.app
+        </span>
       </div>
-      <div className="absolute -right-2 -bottom-6 w-52 rotate-[2.5deg] rounded-sm border border-foreground/15 bg-[oklch(0.975_0.02_90)] p-3.5 shadow-md sm:-right-6">
-        <p className="label !text-primary">Shelf note</p>
-        <p className="mt-1 font-heading text-lg leading-snug">Nothing here for a summer evening.</p>
-        <p className="mt-1 text-xs text-muted-foreground">Fill gaps would start there.</p>
-      </div>
-      <figcaption className="mt-10 text-center text-xs text-muted-foreground">The ten most-voted fragrances in the catalog, one per family.</figcaption>
-    </figure>
-  );
-}
-
-function Problem({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
-  return (
-    <li className="relative">
-      <span className="absolute top-1 -left-[2.65rem] flex size-5 items-center justify-center rounded-full bg-background font-mono text-[10px] text-primary ring-1 ring-foreground/20">{n.slice(1)}</span>
-      <h3 className="text-2xl">{title}</h3>
-      <p className="mt-2 leading-relaxed text-muted-foreground">{children}</p>
-    </li>
-  );
-}
-
-function Mark({ v }: { v: "yes" | "no" | "partly" }) {
-  if (v === "yes") return <Check className="mx-auto size-5 text-success" aria-label="Yes" />;
-  if (v === "partly") return <Minus className="mx-auto size-5 text-warning" aria-label="Partly" />;
-  return <X className="mx-auto size-4 text-muted-foreground/60" aria-label="No" />;
-}
-
-function Act({ n, title, body, children, flip = false }: { n: string; title: string; body: string; children: React.ReactNode; flip?: boolean }) {
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-2">
-      <div className={flip ? "lg:order-2" : ""}>
-        <p className="font-heading text-6xl text-primary/80 italic">{n}</p>
-        <h3 className="mt-2 text-4xl">{title}</h3>
-        <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{body}</p>
-      </div>
-      <div className={flip ? "lg:order-1" : ""}>{children}</div>
+      <Image
+        src={src}
+        alt={alt}
+        width={2400}
+        height={1500}
+        sizes="(min-width: 1152px) 1104px, 100vw"
+        priority={priority}
+        className="block h-auto w-full"
+      />
     </div>
   );
 }
 
-/** Static fragments built from the app's real components and data shapes, labelled as examples. */
-function CoverageSample() {
-  const rows: [string, number[]][] = [
-    ["Day", [4, 4, 2, 2]],
-    ["Evening", [2, 2, 4, 4]],
-  ];
+function Story({
+  icon: Icon,
+  tab,
+  title,
+  body,
+  points,
+  image,
+  alt,
+  flip,
+}: (typeof STORIES)[number] & { flip: boolean }) {
   return (
-    <figure className="rounded-md border bg-card p-6">
-      <div className="flex items-baseline justify-between">
-        <p className="font-heading text-2xl">When you can wear them</p>
-        <span className="label">Sample shelf</span>
-      </div>
-      <table className="mt-4 w-full table-fixed border-separate border-spacing-1.5 text-sm">
-        <thead>
-          <tr>
-            <th />
-            {["Spring", "Summer", "Fall", "Winter"].map((s) => (
-              <th key={s} className="label text-left !font-normal">
-                {s}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([d, cells]) => (
-            <tr key={d}>
-              <th scope="row" className="label text-left !font-normal">
-                {d}
-              </th>
-              {cells.map((c, i) => (
-                <td key={i} className="h-11 rounded-sm text-center font-mono tabular-nums" style={{ background: `color-mix(in oklch, var(--primary) ${c * 18}%, var(--card))`, color: c >= 4 ? "var(--primary-foreground)" : undefined }}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <figcaption className="mt-3 text-xs text-muted-foreground">Bottles suited to each season and time of day, from community votes.</figcaption>
-    </figure>
-  );
-}
-
-function PickSample() {
-  return (
-    <figure className="rounded-md border bg-card p-6">
-      <div className="flex items-start gap-5">
-        <span className="font-heading text-5xl text-muted-foreground/60 italic">1</span>
-        <ScentSwatch name="Aromatics Elixir" accords={[{ name: "aromatic", strength: 100 }, { name: "woody", strength: 80 }, { name: "earthy", strength: 60 }]} size="md" />
-        <div className="min-w-0 flex-1">
-          <p className="label">Clinique · {FAMILY_LABEL.chypre}</p>
-          <p className="font-heading text-2xl">Aromatics Elixir</p>
-          <ul className="mt-3 grid gap-1 text-sm">
-            <li>— Adds chypre (you own 0)</li>
-            <li>— Community votes favour it for winter</li>
-            <li className="text-muted-foreground">— Reviewers call it polarizing</li>
-          </ul>
-        </div>
-        <div className="text-right">
-          <p className="font-heading text-3xl">78%</p>
-          <p className="label">est. fit</p>
-        </div>
-      </div>
-      <figcaption className="mt-4 border-t pt-3 text-xs text-muted-foreground">An example pick for the sample shelf, with the engine&apos;s own reasons.</figcaption>
-    </figure>
-  );
-}
-
-function OfferSample() {
-  const rows: [string, string, boolean][] = [
-    ["Eau de Parfum, 100 ml", "Exact match", true],
-    ["Eau de Parfum, 100 ml", "Exact match", true],
-    ["Eau de Toilette, 100 ml", "Different concentration", false],
-    ["Eau de Parfum, 100 ml, tester", "Tester", false],
-    ["Intense Eau de Parfum, 100 ml", "Flanker", false],
-  ];
-  return (
-    <figure className="rounded-md border bg-card p-6">
-      <div className="flex items-baseline justify-between">
-        <p className="font-heading text-2xl">Looking for: EDP, 100 ml</p>
-        <span className="label">Sample stores</span>
-      </div>
-      <ul className="mt-4 divide-y text-sm">
-        {rows.map(([t, s, ok], i) => (
-          <li key={i} className={`flex items-center justify-between gap-3 py-2.5 ${ok ? "" : "text-muted-foreground"}`}>
-            <span className={ok ? "" : "line-through decoration-foreground/30"}>{t}</span>
-            <span className={`label ${ok ? "!text-success" : ""}`}>{s}</span>
-          </li>
-        ))}
-      </ul>
-    </figure>
-  );
-}
-
-function Perm({ title, items, note }: { title: string; items: string[]; note?: string }) {
-  return (
-    <div className="bg-ink p-4">
-      <dt className="font-mono text-[11px] tracking-[0.08em] text-[oklch(0.78_0.1_55)] uppercase">{title}</dt>
-      <dd className="mt-2">
-        <ul className="grid gap-1 text-ink-foreground/80">
-          {items.map((i) => (
-            <li key={i}>{i}</li>
+    <article
+      className={cn(
+        "grid items-center gap-8 lg:gap-14",
+        flip ? "lg:grid-cols-[1.45fr_1fr]" : "lg:grid-cols-[1fr_1.45fr]",
+      )}
+    >
+      <div className={cn("max-w-lg", flip && "lg:order-2")}>
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+          <Icon className="size-3.5" aria-hidden="true" /> {tab}
+        </p>
+        <h3 className="mt-4 font-heading text-[2rem] leading-tight sm:text-[2.4rem]">
+          {title}
+        </h3>
+        <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+          {body}
+        </p>
+        <ul className="mt-6 grid gap-2.5">
+          {points.map((p) => (
+            <li key={p} className="flex items-center gap-2.5 text-[15px]">
+              <Check
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              {p}
+            </li>
           ))}
         </ul>
-        {note && <p className="mt-2 text-xs text-ink-foreground/65">{note}</p>}
-      </dd>
-    </div>
+      </div>
+      <div
+        className={cn(
+          "overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-raised)]",
+          flip && "lg:order-1",
+        )}
+      >
+        <Image
+          src={image}
+          alt={alt}
+          width={2000}
+          height={1552}
+          sizes="(min-width: 1024px) 640px, 100vw"
+          className="block h-auto w-full"
+        />
+      </div>
+    </article>
   );
 }
 
-function Proof({ value, label }: { value: string; label: string }) {
+function Stat({
+  value,
+  label,
+  icon = false,
+}: {
+  value: string;
+  label: string;
+  icon?: boolean;
+}) {
   return (
-    <div>
-      <dd className="font-heading text-5xl leading-none tabular-nums">{value}</dd>
-      <dt className="mt-2 text-sm leading-snug text-muted-foreground">{label}</dt>
+    <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <dt className="sr-only">{label}</dt>
+      <dd className="flex items-center gap-2 font-heading text-[2.5rem] leading-none tabular-nums sm:text-5xl">
+        {value}
+        {icon && (
+          <ShieldCheck className="size-6 text-success" aria-hidden="true" />
+        )}
+      </dd>
+      <dd className="mt-3 text-sm leading-snug text-muted-foreground">
+        {label}
+      </dd>
     </div>
   );
 }

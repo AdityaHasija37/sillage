@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ChevronLeft, ExternalLink, ThumbsDown, ThumbsUp } from "lucide-react";
 import { AccordBars, DataQuality, EarlyData, FamilyBadge, Rating } from "@/components/fragrance/bits";
 import { ESTABLISHED_VOTES, voteMaturity } from "@/lib/domain/fragrance";
 import { FragranceActions } from "@/components/fragrance/fragrance-actions";
-import { ScentSwatch } from "@/components/fragrance/scent-swatch";
+import { BottleStage } from "@/components/fragrance/bottle-stage";
 import { OfferPanel } from "@/components/offers/offer-panel";
 import { getFragrance, getFragrancesByExternalIds, SOURCE_LABEL } from "@/lib/catalog/service";
 import { listCollection, listWishlist } from "@/lib/collection/service";
@@ -44,19 +44,22 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
   const similarById = new Map(similar.map((s) => [s.externalId, s]));
 
   return (
-    <div className="grid gap-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/app/collection" className="hover:underline">
-          Collection
-        </Link>{" "}
-        / <span aria-current="page">{f.name}</span>
+        <Link href="/app/collection" className="inline-flex items-center gap-0.5 hover:text-foreground">
+          <ChevronLeft className="size-4" aria-hidden="true" /> Collection
+        </Link>
+        <span className="sr-only"> / </span>
+        <span aria-current="page" className="sr-only">
+          {f.name}
+        </span>
       </nav>
 
-      <header className="flex flex-wrap items-start gap-8">
-        <ScentSwatch name={f.name} accords={f.accords} size="xl" />
-        <div className="min-w-0 flex-1">
-          <p className="label">{f.brand}</p>
-          <h1 className="mt-1 text-5xl leading-[0.95] sm:text-7xl">{f.name}</h1>
+      <header className="grid gap-6 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-10 lg:grid-cols-[minmax(0,24rem)_1fr]">
+        <BottleStage name={f.name} accords={f.accords} size="lg" className="mx-auto max-w-[18rem] md:max-w-none" />
+        <div className="min-w-0 self-center">
+          <p className="text-sm text-muted-foreground">{f.brand}</p>
+          <h1 className="mt-1 text-[2.5rem] leading-[1.02] sm:text-[3.25rem]">{f.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <FamilyBadge family={f.family} />
             {f.familyLabel && <span className="text-muted-foreground capitalize">{f.familyLabel}</span>}
@@ -72,7 +75,7 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
               Early estimates from {c.votes} community vote{c.votes === 1 ? "" : "s"}. You can own, wishlist and price it now; Discover starts recommending it once it has {ESTABLISHED_VOTES} votes.
             </p>
           )}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t pt-6">
             <FragranceActions fragranceId={f.id} owned={isOwned} wishlisted={isWished} />
             {!isOwned && (
               <Link href={`/app/score?candidate=${f.id}`} className="text-sm text-primary underline-offset-4 hover:underline">
@@ -81,7 +84,7 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
             )}
           </div>
           {closest && closest.s > 0 && (
-            <p className="mt-4 text-sm">
+            <p className="mt-4 rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm">
               {closest.s >= 0.8 ? "Very close to" : closest.s >= 0.55 ? "Shares a lot with" : "Closest in your collection:"}{" "}
               <Link href={`/app/fragrance/${closest.o.fragrance.id}`} className="font-medium underline underline-offset-2">
                 {displayName(closest.o.fragrance)}
@@ -92,15 +95,15 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="accords-h" className="border-t border-foreground/15 pt-5">
-          <h2 id="accords-h" className="mb-4 text-3xl">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section aria-labelledby="accords-h" className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 id="accords-h" className="section-title mb-4">
             Accords
           </h2>
           {f.accords.length ? <AccordBars accords={f.accords} /> : <p className="text-sm text-muted-foreground">No accord data from this source.</p>}
         </section>
-        <section aria-labelledby="notes-h" className="border-t border-foreground/15 pt-5">
-          <h2 id="notes-h" className="mb-4 text-3xl">
+        <section aria-labelledby="notes-h" className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 id="notes-h" className="section-title mb-4">
             Notes
           </h2>
           {hasNotes ? (
@@ -128,11 +131,11 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
       </div>
 
       {c && (
-        <section aria-labelledby="community-h" className="border-t border-foreground/15 pt-5">
-          <h2 id="community-h" className="text-3xl">
+        <section aria-labelledby="community-h" className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 id="community-h" className="section-title">
             What wearers report
           </h2>
-          <p className="mb-4 text-sm text-muted-foreground">Community votes from {k(c.votes)} people. Estimates, not lab measurements.</p>
+          <p className="mt-0.5 mb-5 text-sm text-muted-foreground">Community votes from {k(c.votes)} people. Estimates, not lab measurements.</p>
           <div className="grid gap-6 md:grid-cols-3">
             <dl className="grid content-start gap-2 text-sm">
               <div className="flex justify-between gap-4">
@@ -207,8 +210,8 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
       )}
 
       {f.similarTo.length > 0 && similar.length > 0 && (
-        <section aria-labelledby="similar-h">
-          <h2 id="similar-h" className="mb-3 text-3xl">
+        <section aria-labelledby="similar-h" className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 id="similar-h" className="section-title mb-3">
             People say it smells like
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -218,7 +221,7 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
                 const sf = similarById.get(s.externalId)!;
                 return (
                   <li key={s.externalId}>
-                    <Link href={`/app/fragrance/${sf.id}`} className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm hover:bg-muted">
+                    <Link href={`/app/fragrance/${sf.id}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-sm hover:bg-muted">
                       {displayName(sf)} <span className="text-xs text-muted-foreground">{k(s.agree)} votes</span>
                     </Link>
                   </li>
@@ -230,7 +233,7 @@ export default async function FragrancePage({ params }: PageProps<"/app/fragranc
 
       <OfferPanel fragranceId={f.id} concentration={f.concentration} knownSizes={f.sizesMl} />
 
-      <footer className="border-t border-dashed pt-4 text-xs leading-relaxed text-muted-foreground">
+      <footer className="px-1 text-xs leading-relaxed text-muted-foreground">
         <p>
           <span className="font-medium text-foreground">Source:</span> {SOURCE_LABEL[f.provider] ?? f.provider}.{" "}
           {f.sourceUrl && (

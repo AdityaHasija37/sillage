@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
-import { Check, ChevronDown, Loader2, RotateCcw, Send, ShieldCheck, Wrench } from "lucide-react";
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +21,10 @@ import type { PendingAction } from "@/lib/agent/tools";
 import { cn } from "@/lib/utils";
 
 type Cited = { id: string; brand: string; name: string };
-type Turn = { role: "user"; text: string } | { role: "assistant"; reply: AdvisorReply; cited: Cited[] } | { role: "error"; text: string };
+type Turn =
+  | { role: "user"; text: string }
+  | { role: "assistant"; reply: AdvisorReply; cited: Cited[] }
+  | { role: "error"; text: string };
 
 const SUGGESTIONS = [
   "Suggest a woody winter fragrance under $100 that isn't close to what I own",
@@ -22,12 +33,17 @@ const SUGGESTIONS = [
   "Something like my favourite, but for evenings",
 ];
 
-
 // The conversation survives moving around the app (and a refresh) in this tab. It's per tab and per account,
 // and closing the tab forgets it here; the server keeps its own copy for the model's context.
 const MAX_STORED_TURNS = 40;
 
-export function AdvisorPanel({ storageKey }: { storageKey: string }) {
+export function AdvisorPanel({
+  storageKey,
+  context,
+}: {
+  storageKey: string;
+  context?: React.ReactNode;
+}) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -37,7 +53,9 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null") as { sessionId?: string | null; turns?: Turn[] } | null;
+      const saved = JSON.parse(
+        sessionStorage.getItem(storageKey) ?? "null",
+      ) as { sessionId?: string | null; turns?: Turn[] } | null;
       if (saved && Array.isArray(saved.turns)) {
         setTurns(saved.turns);
         setSessionId(saved.sessionId ?? null);
@@ -49,7 +67,15 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (!restored) return;
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify({ sessionId, turns: turns.filter((t) => t.role !== "error").slice(-MAX_STORED_TURNS) }));
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          sessionId,
+          turns: turns
+            .filter((t) => t.role !== "error")
+            .slice(-MAX_STORED_TURNS),
+        }),
+      );
     } catch {}
   }, [restored, storageKey, sessionId, turns]);
 
@@ -70,13 +96,31 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
     setTurns((t) => [...t, { role: "user", text }]);
     setBusy(true);
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId, message: text }) });
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, message: text }),
+      });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "The advisor is unavailable right now.");
+      if (!res.ok)
+        throw new Error(body.error ?? "The advisor is unavailable right now.");
       setSessionId(body.sessionId);
-      setTurns((t) => [...t, { role: "assistant", reply: body as AdvisorReply, cited: body.cited ?? [] }]);
+      setTurns((t) => [
+        ...t,
+        {
+          role: "assistant",
+          reply: body as AdvisorReply,
+          cited: body.cited ?? [],
+        },
+      ]);
     } catch (e) {
-      setTurns((t) => [...t, { role: "error", text: e instanceof Error ? e.message : "Something went wrong." }]);
+      setTurns((t) => [
+        ...t,
+        {
+          role: "error",
+          text: e instanceof Error ? e.message : "Something went wrong.",
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -85,22 +129,45 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {turns.length > 0 && (
-        <div className="flex items-center justify-between gap-3 border-b px-5 py-2">
-          <p className="text-xs text-muted-foreground">Follow-ups build on this conversation.</p>
-          <Button type="button" variant="ghost" size="sm" onClick={newChat} disabled={busy}>
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-2 sm:px-5">
+          <p className="text-xs text-muted-foreground">
+            Follow-ups build on this conversation
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={newChat}
+            disabled={busy}
+          >
             <RotateCcw aria-hidden="true" />
             New chat
           </Button>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+        aria-live="polite"
+      >
         {turns.length === 0 && (
-          <div className="grid gap-3">
-            <p className="text-sm text-muted-foreground">Ask about your next bottle. The advisor reads your collection and preferences, then uses the same engine as Discover.</p>
-            <ul className="grid gap-2">
+          <div className="flex min-h-full flex-col justify-center gap-6 py-2">
+            <div className="grid justify-items-center gap-3 text-center">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-primary">
+                <Sparkles className="size-5" aria-hidden="true" />
+              </span>
+              <p className="font-heading text-[1.75rem] leading-tight">
+                What are you looking for?
+              </p>
+              {context}
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
               {SUGGESTIONS.map((s) => (
-                <li key={s}>
-                  <button type="button" onClick={() => ask(s)} className="w-full rounded-lg border bg-card px-3 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                <li key={s} className="grid">
+                  <button
+                    type="button"
+                    onClick={() => ask(s)}
+                    className="rounded-xl border border-border bg-background px-3.5 py-3 text-left text-sm leading-snug transition-colors hover:border-foreground/30 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
                     {s}
                   </button>
                 </li>
@@ -108,16 +175,25 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
             </ul>
           </div>
         )}
-        <ol className="grid gap-4">
+        <ol className="grid gap-6">
           {turns.map((t, i) => (
             <li key={i}>
-              {t.role === "user" && <p className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-ink px-3.5 py-2 text-sm text-ink-foreground">{t.text}</p>}
-              {t.role === "error" && (
-                <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              {t.role === "user" && (
+                <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm leading-relaxed text-ink-foreground">
                   {t.text}
                 </p>
               )}
-              {t.role === "assistant" && <AssistantMessage reply={t.reply} cited={t.cited} />}
+              {t.role === "error" && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive"
+                >
+                  {t.text}
+                </p>
+              )}
+              {t.role === "assistant" && (
+                <AssistantMessage reply={t.reply} cited={t.cited} />
+              )}
             </li>
           ))}
         </ol>
@@ -125,33 +201,41 @@ export function AdvisorPanel({ storageKey }: { storageKey: string }) {
         <div ref={endRef} />
       </div>
       <form
-        className="flex items-end gap-2 border-t p-3"
+        className="border-t bg-card p-3 sm:p-4"
         onSubmit={(e) => {
           e.preventDefault();
           ask(input);
         }}
       >
-        <label htmlFor="advisor-input" className="sr-only">
-          Ask the advisor
-        </label>
-        <Textarea
-          id="advisor-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              ask(input);
-            }
-          }}
-          maxLength={600}
-          rows={2}
-          placeholder="e.g. A fresh office scent under $80"
-          className="min-h-11 resize-none"
-        />
-        <Button type="submit" size="icon-lg" disabled={busy || !input.trim()} aria-label="Send">
-          <Send aria-hidden="true" />
-        </Button>
+        <div className="flex items-end gap-2 rounded-2xl border border-input bg-background pr-1.5 pl-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
+          <label htmlFor="advisor-input" className="sr-only">
+            Ask the advisor
+          </label>
+          <Textarea
+            id="advisor-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                ask(input);
+              }
+            }}
+            maxLength={600}
+            rows={1}
+            placeholder="Ask about a scent or an occasion…"
+            className="max-h-40 min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 shadow-none focus-visible:ring-0 dark:bg-transparent"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            disabled={busy || !input.trim()}
+            aria-label="Send"
+            className="mb-1 shrink-0"
+          >
+            <ArrowUp aria-hidden="true" />
+          </Button>
+        </div>
       </form>
     </div>
   );
@@ -163,7 +247,10 @@ const STAGES = [
   { at: 2, text: "Running Sillage's ranking engine" },
   { at: 6, text: "Checking every pick against what you own" },
   { at: 11, text: "Writing the answer" },
-  { at: 22, text: "Still writing: the free AI model can be slow at busy times" },
+  {
+    at: 22,
+    text: "Still writing: the free AI model can be slow at busy times",
+  },
 ];
 
 /** A staged, honest progress indicator instead of one static line during a 6–25 s wait. */
@@ -171,72 +258,137 @@ function Thinking() {
   const [secs, setSecs] = useState(0);
   useEffect(() => {
     const started = Date.now();
-    const id = setInterval(() => setSecs(Math.floor((Date.now() - started) / 1000)), 500);
+    const id = setInterval(
+      () => setSecs(Math.floor((Date.now() - started) / 1000)),
+      500,
+    );
     return () => clearInterval(id);
   }, []);
   const current = STAGES.filter((s) => secs >= s.at).length - 1;
   return (
-    <div className="mt-4 grid gap-1.5 rounded-lg border border-dashed px-3.5 py-3 text-sm" role="status" aria-live="polite">
-      <ol className="grid gap-1">
-        {STAGES.slice(0, Math.max(current + 1, 1)).map((s, i) => (
-          <li key={s.text} className={cn("flex items-center gap-2", i < current ? "text-muted-foreground" : "text-foreground")}>
-            {i < current ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-            {s.text}
-          </li>
-        ))}
-      </ol>
-      <p className="text-xs text-muted-foreground tabular-nums">{secs}s · answers usually take 6–25 seconds</p>
+    <div className="mt-6 flex gap-3" role="status" aria-live="polite">
+      <Avatar />
+      <div className="grid gap-1.5 text-sm">
+        <ol className="grid gap-1">
+          {STAGES.slice(0, Math.max(current + 1, 1)).map((s, i) => (
+            <li
+              key={s.text}
+              className={cn(
+                "flex items-center gap-2",
+                i < current ? "text-muted-foreground" : "text-foreground",
+              )}
+            >
+              {i < current ? (
+                <Check className="size-3.5 text-primary" aria-hidden="true" />
+              ) : (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              )}
+              {s.text}
+            </li>
+          ))}
+        </ol>
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {secs}s · answers usually take 6–25 seconds
+        </p>
+      </div>
     </div>
   );
 }
 
-function AssistantMessage({ reply, cited }: { reply: AdvisorReply; cited: Cited[] }) {
+function AssistantMessage({
+  reply,
+  cited,
+}: {
+  reply: AdvisorReply;
+  cited: Cited[];
+}) {
   const byId = new Map(cited.map((c) => [c.id, c]));
   const inline = (parts: Inline[]) =>
     parts.map((p, i) => {
       if (p.kind === "text") return <Fragment key={i}>{p.text}</Fragment>;
-      if (p.kind === "bold") return <strong key={i} className="font-semibold">{p.text}</strong>;
+      if (p.kind === "bold")
+        return (
+          <strong key={i} className="font-semibold">
+            {p.text}
+          </strong>
+        );
       // Citations become links to the fragrance page, labelled with the verified name.
       const c = byId.get(p.id);
       return c ? (
-        <Link key={i} href={`/app/fragrance/${c.id}`} aria-label={`Open ${c.brand} ${c.name}`} className="mx-0.5 inline-flex items-center rounded bg-accent px-1 align-baseline text-xs font-medium text-accent-foreground hover:underline">
+        <Link
+          key={i}
+          href={`/app/fragrance/${c.id}`}
+          aria-label={`Open ${c.brand} ${c.name}`}
+          className="mx-0.5 inline-flex items-center rounded bg-accent px-1 align-baseline text-xs font-medium text-accent-foreground hover:underline"
+        >
           ↗
         </Link>
       ) : null;
     });
   return (
-    <div className="grid gap-2">
-      <div className="grid max-w-[95%] gap-2.5 rounded-lg rounded-bl-sm border bg-card px-3.5 py-3 text-sm leading-relaxed">
-        {parseAnswer(reply.text).map((b, i) =>
-          b.kind === "p" ? (
-            <p key={i}>{inline(b.parts)}</p>
-          ) : b.kind === "ul" ? (
-            <ul key={i} className="grid list-disc gap-1.5 pl-5 marker:text-primary">
-              {b.items.map((it, j) => <li key={j}>{inline(it)}</li>)}
-            </ul>
-          ) : (
-            <ol key={i} className="grid list-decimal gap-1.5 pl-5 marker:text-primary">
-              {b.items.map((it, j) => <li key={j}>{inline(it)}</li>)}
-            </ol>
-          ),
+    <div className="flex gap-3">
+      <Avatar />
+      <div className="grid min-w-0 flex-1 gap-3">
+        <div className="grid gap-2.5 text-[15px] leading-relaxed">
+          {parseAnswer(reply.text).map((b, i) =>
+            b.kind === "p" ? (
+              <p key={i}>{inline(b.parts)}</p>
+            ) : b.kind === "ul" ? (
+              <ul
+                key={i}
+                className="grid list-disc gap-1.5 pl-5 marker:text-primary"
+              >
+                {b.items.map((it, j) => (
+                  <li key={j}>{inline(it)}</li>
+                ))}
+              </ul>
+            ) : (
+              <ol
+                key={i}
+                className="grid list-decimal gap-1.5 pl-5 marker:text-primary"
+              >
+                {b.items.map((it, j) => (
+                  <li key={j}>{inline(it)}</li>
+                ))}
+              </ol>
+            ),
+          )}
+        </div>
+        {cited.length > 0 && (
+          <ul
+            className="flex flex-wrap gap-1.5"
+            aria-label="Fragrances mentioned"
+          >
+            {cited.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/app/fragrance/${c.id}`}
+                  className="inline-flex rounded-full border border-border bg-background px-3 py-1.5 text-xs hover:bg-muted"
+                >
+                  <span className="text-muted-foreground">{c.brand}</span>&nbsp;
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
+        {reply.pendingActions.map((a, i) => (
+          <PendingCard key={i} action={a} />
+        ))}
+        <Trace reply={reply} />
       </div>
-      {cited.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Fragrances mentioned">
-          {cited.map((c) => (
-            <li key={c.id}>
-              <Link href={`/app/fragrance/${c.id}`} className="inline-flex rounded-full border bg-card px-2.5 py-1 text-xs hover:bg-muted">
-                <span className="text-muted-foreground">{c.brand}</span>&nbsp;{c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {reply.pendingActions.map((a, i) => (
-        <PendingCard key={i} action={a} />
-      ))}
-      <Trace reply={reply} />
     </div>
+  );
+}
+
+function Avatar() {
+  return (
+    <span
+      className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-primary"
+      aria-hidden="true"
+    >
+      <Sparkles className="size-3.5" />
+    </span>
   );
 }
 
@@ -245,7 +397,7 @@ function PendingCard({ action }: { action: PendingAction }) {
   const [pending, start] = useTransition();
   if (state === "dismissed") return null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-accent/60 px-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-accent/60 px-3.5 py-2.5 text-sm">
       <span>{action.label}?</span>
       {state === "done" ? (
         <span className="inline-flex items-center gap-1 text-success">
@@ -266,7 +418,11 @@ function PendingCard({ action }: { action: PendingAction }) {
           >
             Confirm
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setState("dismissed")}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setState("dismissed")}
+          >
             No thanks
           </Button>
         </span>
@@ -279,25 +435,48 @@ function PendingCard({ action }: { action: PendingAction }) {
 function Trace({ reply }: { reply: AdvisorReply }) {
   const [open, setOpen] = useState(false);
   const t = reply.trace;
-  const removed = t.grounding.removedIds.length + t.grounding.removedPrices.length;
+  const removed =
+    t.grounding.removedIds.length + t.grounding.removedPrices.length;
   return (
     <div className="text-xs text-muted-foreground">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-        <Wrench className="size-3.5" aria-hidden="true" />
-        How I got this · {t.steps.length} tool call{t.steps.length === 1 ? "" : "s"}
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        How I got this · {t.steps.length} step{t.steps.length === 1 ? "" : "s"}
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+          aria-hidden="true"
+        />
       </button>
       {open && (
-        <div className="mt-2 grid gap-2 rounded-lg border bg-muted/40 p-3">
+        <div className="mt-2 grid gap-2 rounded-xl border bg-muted/40 p-3">
           <p>
             {t.mode === "ai" ? (
               <>
-                Model <span className="font-mono">{t.model}</span> · {t.rounds} round{t.rounds === 1 ? "" : "s"} · {(t.latencyMs / 1000).toFixed(1)}s
-                {t.usage && ` · ${t.usage.inputTokens + t.usage.cacheReadTokens} in / ${t.usage.outputTokens} out tokens`}
-                {t.costUsd != null ? ` · ~$${t.costUsd.toFixed(4)}` : t.provider === "gemini" ? " · free tier" : ""}
+                Model <span className="font-mono">{t.model}</span> · {t.rounds}{" "}
+                round{t.rounds === 1 ? "" : "s"} ·{" "}
+                {(t.latencyMs / 1000).toFixed(1)}s
+                {t.usage &&
+                  ` · ${t.usage.inputTokens + t.usage.cacheReadTokens} in / ${t.usage.outputTokens} out tokens`}
+                {t.costUsd != null
+                  ? ` · ~$${t.costUsd.toFixed(4)}`
+                  : t.provider === "gemini"
+                    ? " · free tier"
+                    : ""}
               </>
             ) : (
-              <>Offline rule-based mode ({t.offlineReason === "no_api_key" ? "no AI model configured" : t.offlineReason === "quota" ? "free AI quota used up for now" : "AI unavailable"}) · {(t.latencyMs / 1000).toFixed(1)}s · $0</>
+              <>
+                Offline rule-based mode (
+                {t.offlineReason === "no_api_key"
+                  ? "no AI model configured"
+                  : t.offlineReason === "quota"
+                    ? "free AI quota used up for now"
+                    : "AI unavailable"}
+                ) · {(t.latencyMs / 1000).toFixed(1)}s · $0
+              </>
             )}
           </p>
           <ol className="grid gap-1">
@@ -305,15 +484,19 @@ function Trace({ reply }: { reply: AdvisorReply }) {
               <li key={i} className="flex gap-2">
                 <span className="tabular-nums">{i + 1}.</span>
                 <span className={s.ok ? "" : "text-destructive"}>
-                  <span className="font-mono">{s.tool}</span> · {s.summary} <span className="opacity-70">({s.ms} ms)</span>
+                  <span className="font-mono">{s.tool}</span> · {s.summary}{" "}
+                  <span className="opacity-70">({s.ms} ms)</span>
                 </span>
               </li>
             ))}
           </ol>
           <p className="flex items-center gap-1.5">
             <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
-            Grounding check: {t.grounding.citedIds.length} fragrance{t.grounding.citedIds.length === 1 ? "" : "s"} cited, all returned by a tool.
-            {removed > 0 && ` Removed ${removed} unverified item${removed === 1 ? "" : "s"}.`}
+            Grounding check: {t.grounding.citedIds.length} fragrance
+            {t.grounding.citedIds.length === 1 ? "" : "s"} cited, all returned
+            by a tool.
+            {removed > 0 &&
+              ` Removed ${removed} unverified item${removed === 1 ? "" : "s"}.`}
           </p>
         </div>
       )}
