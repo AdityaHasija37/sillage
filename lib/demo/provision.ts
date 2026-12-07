@@ -50,11 +50,18 @@ export async function provisionDemo(): Promise<{ status: "ok"; email: string; pa
   await db.from("demo_accounts").insert({ user_id: userId });
 
   const wanted = [...DEMO_COLLECTION, DEMO_WISHLIST];
-  const { data: rows } = await db
-    .from("fragrances")
-    .select("id, brand, name, community_votes")
-    .eq("provider", "fragrantica_decant")
-    .in("name", wanted.map((w) => w.name));
+  // The catalog lookup can fail on a cold start; retry rather than hand out an empty shelf.
+  let rows: { id: string; brand: string; name: string; community_votes: number | null }[] | null = null;
+  for (let attempt = 0; attempt < 3 && !rows?.length; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 400 * attempt));
+    const { data, error: lookupError } = await db
+      .from("fragrances")
+      .select("id, brand, name, community_votes")
+      .eq("provider", "fragrantica_decant")
+      .in("name", wanted.map((w) => w.name));
+    if (lookupError) console.error("demo: catalog lookup failed", lookupError.message);
+    rows = data;
+  }
   // Several houses reuse names; take the most-voted match per brand + name.
   const pick = (brand: string, name: string) =>
     (rows ?? []).filter((r) => r.brand === brand && r.name === name).sort((a, b) => (b.community_votes ?? 0) - (a.community_votes ?? 0))[0]?.id;
@@ -62,7 +69,15 @@ export async function provisionDemo(): Promise<{ status: "ok"; email: string; pa
   const items = DEMO_COLLECTION.map((d, i) => ({ id: pick(d.brand, d.name), sentiment: d.sentiment, i })).filter((x) => x.id);
   // Stagger created_at so "recently added" has a stable order.
   const base = Date.now();
-  await db.from("collection_items").insert(items.map((x) => ({ user_id: userId, fragrance_id: x.id!, sentiment: x.sentiment, created_at: new Date(base - x.i * 60_000).toISOString() })));
+  const shelf = items.map((x) => ({ user_id: userId, fragrance_id: x.id!, sentiment: x.sentiment, created_at: new Date(base - x.i * 60_000).toISOString() }));
+  let { error: shelfError } = shelf.length ? await db.from("collection_items").insert(shelf) : { error: { message: "no demo bottles found" } };
+  if (shelfError && shelf.length) ({ error: shelfError } = await db.from("collection_items").insert(shelf));
+  if (shelfError) {
+    // A sample shelf with no bottles is worse than "try again in a minute".
+    console.error("demo: could not stock the shelf", shelfError.message);
+    await db.auth.admin.deleteUser(userId);
+    return { status: "busy" };
+  }
   const wish = pick(DEMO_WISHLIST.brand, DEMO_WISHLIST.name);
   if (wish) await db.from("wishlist_items").insert({ user_id: userId, fragrance_id: wish });
   // Sample layering experiments, computed with the real engine from the sandbox's own bottles.
