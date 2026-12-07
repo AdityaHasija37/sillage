@@ -1,6 +1,6 @@
 # Sillage: one-pager
 
-*Product brief · Owner: Aditya Hasija · Status: live MVP, pre-validation · Updated 27 Oct 2026*
+*Product brief · Owner: Aditya Hasija · Status: live MVP (UI v2), pre-validation · Updated 7 Dec 2026*
 
 **Live:** [sillage-rosy.vercel.app](https://sillage-rosy.vercel.app) · **Deeper:** [PRD](PRD.md) · [Case study](CASE-STUDY.md) · [Metrics](METRICS.md) · [Roadmap](ROADMAP.md)
 

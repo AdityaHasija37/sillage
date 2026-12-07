@@ -25,7 +25,7 @@ A fragrance collection manager with a grounded AI agent, built end to end as a p
 | **AI design** | One agent, ten typed tools, deterministic engines underneath. The model plans and explains; tested code ranks, scores and matches. Anything a tool didn't return is removed before you see it. Runs free on Gemini, or on Claude with one key. |
 | **My role** | Product owner, end to end: two spec-first PRDs, 71 logged decisions, eval criteria written before the first run, a UX audit, and launch on production. Built with Claude Code as the engineer. |
 | **Evidence** | 40,610-fragrance open catalog, refreshed monthly · exact-bottle price matching at **100% precision** on 61 adversarial listings (up from 83%) · **0 of 7** planted fake products or prices reached users · 131 unit, 81 database-security and 17 end-to-end tests including a WCAG 2.2 AA scan. |
-| **Honest status** | Live MVP on free tiers. Not yet tested with real users; the bet below is a hypothesis, and the [roadmap](docs/product/ROADMAP.md) starts with five interviews. |
+| **Honest status** | Live MVP on free tiers, on its second UI (a real app frame and a product-first landing page, [DEC-62](docs/DECISIONS.md)). Not yet tested with real users; the bet below is a hypothesis, and the [roadmap](docs/product/ROADMAP.md) starts with five interviews. |
 
 > **The bet.** Recommendations get far more relevant when they start from what you own and what you've said you like, and they're only trustworthy when every claim traces back to data.
 
